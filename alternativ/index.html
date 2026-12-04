@@ -59,8 +59,6 @@ h2{font-size:24px;line-height:1.2;margin:0 0 6px}
 .u-dim{opacity:.55}
 @keyframes pop{from{background:var(--accent);color:#fff}}
 @media(prefers-reduced-motion:reduce){.u-on{animation:none}}
-.first{margin-left:auto;text-align:right;display:flex;flex-direction:column;flex:none;white-space:nowrap}.first small{font-size:12px;color:var(--mute)}.first b{font-size:15px;color:var(--ink)}.first b.nf{color:var(--accent)}
-@media(max-width:600px){.card:has(.first){flex-wrap:wrap}.first{margin-left:54px;text-align:left}}
 .summary{display:grid;gap:10px;margin:0 0 18px}
 .summary div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
 .summary dt{color:var(--mute);font-size:15px}.summary dd{margin:0;font-weight:600}
@@ -94,7 +92,7 @@ textarea{min-height:80px;resize:vertical}
 input.bad{border-color:#b42318}
 .places{display:grid;gap:8px}.place{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}.place.on{border-color:var(--petrol2)}
 .tgl{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:32px}.tgl input{width:18px;height:18px;margin:0;accent-color:var(--petrol)}
-.pf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:6px}.pf label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:3px}
+.pf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}.pf label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:3px}
 @media(max-width:600px){.pf{grid-template-columns:minmax(0,1fr)}}
 .hint{font-size:14px;color:var(--mute);margin:4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
@@ -156,7 +154,6 @@ const ridFrom = v => { const t = String(v||"").trim(); const m = t.match(/[?&]ri
 const keyFrom = v => { const t = String(v||"").trim(); try{ if(/^https?:\/\//i.test(t)){ const u = new URL(t); return decodeURIComponent(u.pathname.split("/").filter(Boolean)[0]||""); } }catch(e){} return t.replace(/^\/+|\/+$/g,""); };
 const CAB = "https://automotive-damageinspection.cabgroup.net/";
 const bookingLink = (co, pl) => co && co.cabKey && pl && okContainer(pl.rid) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(pl.rid.trim())}` : "";
-const fmtFirst = v => { const t = Date.parse(v); if(!t) return ""; return new Date(t).toLocaleString("da-DK",{weekday:"short", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}); };
 
 function normalize(d){
   if(!d || typeof d !== "object") return null;
@@ -165,7 +162,7 @@ function normalize(d){
     companies: arr(d.companies).map(c => ({id:String(c.id||uid()), name:String(c.name||""), cabKey:String(c.cabKey||""), ...(okLogo(c.logo)?{logo:String(c.logo)}:{})})),
     centers: arr(d.centers).map(c => ({id:String(c.id||uid()), name:String(c.name||""), address:String(c.address||""), zip:String(c.zip||""), city:String(c.city||""), phone:String(c.phone||"")})),
     services: arr(d.services).map(s => ({id:String(s.id||uid()), name:String(s.name||""), desc:String(s.desc||""), duration:String(s.duration||""),
-      places: Array.isArray(s.places) ? s.places.filter(p=>p&&p.center).map(p=>({center:String(p.center), rid:String(p.rid||""), first:String(p.first||"")})) : (s.center ? [{center:String(s.center), rid:String(s.container||""), first:""}] : []),
+      places: Array.isArray(s.places) ? s.places.filter(p=>p&&p.center).map(p=>({center:String(p.center), rid:String(p.rid||"")})) : (s.center ? [{center:String(s.center), rid:String(s.container||"")}] : []),
       companies:Array.isArray(s.companies)?s.companies.map(String):[]}))
   };
 }
@@ -239,13 +236,13 @@ function render(){
     const list = servicesFor(state.co);
     html = `${chosenBar()}<h2>Hvad skal der ske med bilen?</h2><p class="sub">Vælg service.</p><div class="list">${list.map(s=>`<button class="card" type="button" data-se="${esc(s.id)}"><span class="pin">${toolIcon}</span><span><h3>${esc(s.name)}</h3>${s.desc?`<p>${esc(s.desc)}</p>`:""}${s.duration?`<span class="dur">Tager ca. ${esc(s.duration)} minutter</span>`:""}</span><span class="go">Vælg →</span></button>`).join("")}</div>`;
   } else if(state.step === 3){
-    const list = placesOf(svcOf(state.se)).slice().sort((a,b) => (Date.parse(a.first)||Infinity) - (Date.parse(b.first)||Infinity));
-    html = `${chosenBar()}<h2>Hvor vil du aflevere bilen?</h2><p class="sub">Vælg modtagecenter. Centrene med den tidligste ledige tid står øverst.</p><div class="list">${list.map(p=>{ const c = centerOf(p.center), f = fmtFirst(p.first);
-      return `<button class="card" type="button" data-ce="${esc(c.id)}"><span class="pin">${pinIcon}</span><span><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span><span class="first">${f?`<small>Første ledige tid</small><b>${esc(f)}</b>`:`<small>Første ledige tid</small><b class="nf">Se tider</b>`}</span></button>`; }).join("")}</div>`;
+    const list = placesOf(svcOf(state.se));
+    html = `${chosenBar()}<h2>Hvor vil du aflevere bilen?</h2><p class="sub">Vælg modtagecenter.</p><div class="list">${list.map(p=>{ const c = centerOf(p.center);
+      return `<button class="card" type="button" data-ce="${esc(c.id)}"><span class="pin">${pinIcon}</span><span><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span><span class="go">Vælg →</span></button>`; }).join("")}</div>`;
   } else {
-    const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce), pl = placeOf(), f = fmtFirst(pl.first), link = bookingLink(co, pl);
+    const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce), pl = placeOf(), link = bookingLink(co, pl);
     html = `${chosenBar()}<h2>Din booking</h2><p class="sub">Tjek oplysningerne. Næste trin er at vælge tidspunkt.</p>
-      <dl class="summary"><div><dt>Leasingselskab</dt><dd>${esc(co.name)}</dd></div><div><dt>Service</dt><dd>${esc(se.name)}${se.duration?` · ca. ${esc(se.duration)} min.`:""}</dd></div><div><dt>Modtagecenter</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div>${f?`<div><dt>Første ledige tid</dt><dd>${esc(f)}</dd></div>`:""}${ce.phone?`<div><dt>Telefon</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
+      <dl class="summary"><div><dt>Leasingselskab</dt><dd>${esc(co.name)}</dd></div><div><dt>Service</dt><dd>${esc(se.name)}${se.duration?` · ca. ${esc(se.duration)} min.`:""}</dd></div><div><dt>Modtagecenter</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div>${ce.phone?`<div><dt>Telefon</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
       ${link ? `<a class="btn pri" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Vælg tidspunkt →</a><p class="hint" style="margin-top:10px">Du sendes til bookingportalen med modtagecentret valgt på forhånd.</p>`
         : `<div class="cab">${co.cabKey ? "Der mangler en RID-nøgle for denne service på dette modtagecenter." : `Der mangler en CAB-nøgle for ${esc(co.name)}. Tilføj den under Indstillinger → Leasingselskaber.`}</div>`}`;
   }
@@ -291,12 +288,12 @@ function renderCfg(){
       + `<div class="acts"><button class="btn sm" type="button" id="importCo">Hent fra nuværende forløb</button><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
-      + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label><label>Første ledige tid<input type="datetime-local" data-psfirst="${esc(sv.id)}" value="${esc(p.first)}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
+      + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
       + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length} services tilbydes på dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
   } else {
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
       + f("Varighed (min.)","duration",'inputmode="numeric" placeholder="fx 40"')
-      + `<div class="row"><span class="rl">Modtagecentre</span><div>${draft.centers.length ? `<div class="places">${draft.centers.map(c=>{ const p = o.places.find(x=>x.center===c.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-pc="${esc(c.id)}"${p?" checked":""}>${esc(c.name||"(uden navn)")}</label>${p?`<div class="pf"><label>RID-nøgle<input data-prid="${esc(c.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label><label>Første ledige tid<input type="datetime-local" data-pfirst="${esc(c.id)}" value="${esc(p.first)}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de modtagecentre, der tilbyder servicen, og indsæt depotets RID-nøgle for hvert center. Resten af bookinglinket bygges automatisk.</p>` : `<p class="hint">Opret modtagecentre først.</p>`}</div></div>`
+      + `<div class="row"><span class="rl">Modtagecentre</span><div>${draft.centers.length ? `<div class="places">${draft.centers.map(c=>{ const p = o.places.find(x=>x.center===c.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-pc="${esc(c.id)}"${p?" checked":""}>${esc(c.name||"(uden navn)")}</label>${p?`<div class="pf"><label>RID-nøgle<input data-prid="${esc(c.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de modtagecentre, der tilbyder servicen, og indsæt depotets RID-nøgle for hvert center. Resten af bookinglinket bygges automatisk.</p>` : `<p class="hint">Opret modtagecentre først.</p>`}</div></div>`
       + `<div class="row"><span class="rl">Leasingselskaber</span><div><div class="chips">${draft.companies.map(c=>`<label><input type="checkbox" data-sc="${esc(c.id)}"${!o.companies.length||o.companies.includes(c.id)?" checked":""}>${esc(c.name||"(uden navn)")}</label>`).join("") || '<span class="hint">Opret leasingselskaber først.</span>'}</div><p class="hint">Fjern fluebenet ved de selskaber, der ikke skal kunne vælge denne service.</p></div></div>`
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet service</button></div>`;
   }
@@ -317,8 +314,6 @@ ed.addEventListener("input", e => {
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
   if(el.dataset.psrid !== undefined){ if(/rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
     const sv = draft.services.find(x => x.id === el.dataset.psrid), p = sv && sv.places.find(x => x.center === o.id); if(p){ p.rid = el.value.trim(); el.classList.toggle("bad", !!el.value && !okContainer(el.value)); } return; }
-  if(el.dataset.psfirst !== undefined){ const sv = draft.services.find(x => x.id === el.dataset.psfirst), p = sv && sv.places.find(x => x.center === o.id); if(p) p.first = el.value; return; }
-  if(el.dataset.pfirst !== undefined){ const p = o.places.find(x => x.center === el.dataset.pfirst); if(p) p.first = el.value; return; }
   if(el.dataset.k === "cabKey" && /^https?:\/\//i.test(el.value.trim())){ el.value = keyFrom(el.value); flash("CAB-nøgle hentet fra linket"); }
   if(el.dataset.k){ o[el.dataset.k] = el.dataset.k==="container"||el.dataset.k==="cabKey" ? el.value.trim() : el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
@@ -327,8 +322,8 @@ ed.addEventListener("input", e => {
     o.companies = on.length === draft.companies.length ? [] : on; }
 });
 ed.addEventListener("change", async e => {
-  if(e.target.dataset.ps !== undefined){ const o = current(), sv = draft.services.find(x => x.id === e.target.dataset.ps); if(o && sv){ if(e.target.checked){ if(!sv.places.some(p=>p.center===o.id)) sv.places.push({center:o.id, rid:"", first:""}); } else sv.places = sv.places.filter(p => p.center !== o.id); renderCfg(); ed.querySelector(`[data-psrid="${CSS.escape(sv.id)}"]`)?.focus(); } return; }
-  if(e.target.dataset.pc !== undefined){ const o = current(); if(o){ const id = e.target.dataset.pc; if(e.target.checked){ if(!o.places.some(p=>p.center===id)) o.places.push({center:id, rid:"", first:""}); } else o.places = o.places.filter(p => p.center !== id); renderCfg(); ed.querySelector(`[data-prid="${CSS.escape(id)}"]`)?.focus(); } }
+  if(e.target.dataset.ps !== undefined){ const o = current(), sv = draft.services.find(x => x.id === e.target.dataset.ps); if(o && sv){ if(e.target.checked){ if(!sv.places.some(p=>p.center===o.id)) sv.places.push({center:o.id, rid:""}); } else sv.places = sv.places.filter(p => p.center !== o.id); renderCfg(); ed.querySelector(`[data-psrid="${CSS.escape(sv.id)}"]`)?.focus(); } return; }
+  if(e.target.dataset.pc !== undefined){ const o = current(); if(o){ const id = e.target.dataset.pc; if(e.target.checked){ if(!o.places.some(p=>p.center===id)) o.places.push({center:id, rid:""}); } else o.places = o.places.filter(p => p.center !== id); renderCfg(); ed.querySelector(`[data-prid="${CSS.escape(id)}"]`)?.focus(); } }
   if(e.target.id === "logoFile" && e.target.files[0]) setLogo(e.target.files[0]);
 });
 ed.addEventListener("click", async e => {
