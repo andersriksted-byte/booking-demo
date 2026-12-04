@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T13:40:09.025Z",
+  "updated": "2026-12-04T13:43:06.767Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -49,6 +49,15 @@
       "duration": "40",
       "center": "mx8zvgv2fg69j",
       "container": "61debb3d-2a92-4166-a8d8-e457224469ec",
+      "companies": []
+    },
+    {
+      "id": "mx919opjsfxuw",
+      "name": "Drop-off",
+      "desc": "",
+      "duration": "5",
+      "center": "mx914pbw0kj6d",
+      "container": "37a7f1fb-a762-4d48-ad49-cbffe731d7ec",
       "companies": []
     }
   ]
