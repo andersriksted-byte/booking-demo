@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T13:48:17.280Z",
+  "updated": "2026-12-04T13:48:35.852Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -64,6 +64,16 @@
       "name": "Afhentning",
       "desc": "",
       "duration": "",
+      "places": [],
+      "companies": [
+        "mx8zuxrchpxfq"
+      ]
+    },
+    {
+      "id": "mx91h93dzsxrb",
+      "name": "Pre-Inspektion",
+      "desc": "",
+      "duration": "30",
       "places": [],
       "companies": []
     }
