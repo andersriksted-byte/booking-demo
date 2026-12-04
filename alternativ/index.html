@@ -59,6 +59,8 @@ h2{font-size:24px;line-height:1.2;margin:0 0 6px}
 .u-dim{opacity:.55}
 @keyframes pop{from{background:var(--accent);color:#fff}}
 @media(prefers-reduced-motion:reduce){.u-on{animation:none}}
+.first{margin-left:auto;text-align:right;display:flex;flex-direction:column;flex:none;white-space:nowrap}.first small{font-size:12px;color:var(--mute)}.first b{font-size:15px;color:var(--ink)}.first b.nf{color:var(--accent)}
+@media(max-width:600px){.card:has(.first){flex-wrap:wrap}.first{margin-left:54px;text-align:left}}
 .summary{display:grid;gap:10px;margin:0 0 18px}
 .summary div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
 .summary dt{color:var(--mute);font-size:15px}.summary dd{margin:0;font-weight:600}
@@ -90,6 +92,10 @@ dialog::backdrop{background:rgba(8,25,30,.55)}
 input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:80px;resize:vertical}
 input.bad{border-color:#b42318}
+.places{display:grid;gap:8px}.place{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}.place.on{border-color:var(--petrol2)}
+.tgl{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:32px}.tgl input{width:18px;height:18px;margin:0;accent-color:var(--petrol)}
+.pf{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:6px}.pf label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:3px}
+@media(max-width:600px){.pf{grid-template-columns:minmax(0,1fr)}}
 .hint{font-size:14px;color:var(--mute);margin:4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .chips label{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1.5px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
@@ -149,7 +155,8 @@ const okContainer = v => { const t = String(v||"").trim(); return GUID.test(t) |
 const ridFrom = v => { const t = String(v||"").trim(); const m = t.match(/[?&]rid=([^&#\s]+)/i); return m ? decodeURIComponent(m[1]) : t; };
 const keyFrom = v => { const t = String(v||"").trim(); try{ if(/^https?:\/\//i.test(t)){ const u = new URL(t); return decodeURIComponent(u.pathname.split("/").filter(Boolean)[0]||""); } }catch(e){} return t.replace(/^\/+|\/+$/g,""); };
 const CAB = "https://automotive-damageinspection.cabgroup.net/";
-const bookingLink = (co, se) => co && co.cabKey && okContainer(se.container) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(se.container.trim())}` : "";
+const bookingLink = (co, pl) => co && co.cabKey && pl && okContainer(pl.rid) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(pl.rid.trim())}` : "";
+const fmtFirst = v => { const t = Date.parse(v); if(!t) return ""; return new Date(t).toLocaleString("da-DK",{weekday:"short", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}); };
 
 function normalize(d){
   if(!d || typeof d !== "object") return null;
@@ -157,7 +164,9 @@ function normalize(d){
   return {
     companies: arr(d.companies).map(c => ({id:String(c.id||uid()), name:String(c.name||""), cabKey:String(c.cabKey||""), ...(okLogo(c.logo)?{logo:String(c.logo)}:{})})),
     centers: arr(d.centers).map(c => ({id:String(c.id||uid()), name:String(c.name||""), address:String(c.address||""), zip:String(c.zip||""), city:String(c.city||""), phone:String(c.phone||"")})),
-    services: arr(d.services).map(s => ({id:String(s.id||uid()), name:String(s.name||""), desc:String(s.desc||""), duration:String(s.duration||""), center:String(s.center||""), container:String(s.container||""), companies:Array.isArray(s.companies)?s.companies.map(String):[]}))
+    services: arr(d.services).map(s => ({id:String(s.id||uid()), name:String(s.name||""), desc:String(s.desc||""), duration:String(s.duration||""),
+      places: Array.isArray(s.places) ? s.places.filter(p=>p&&p.center).map(p=>({center:String(p.center), rid:String(p.rid||""), first:String(p.first||"")})) : (s.center ? [{center:String(s.center), rid:String(s.container||""), first:""}] : []),
+      companies:Array.isArray(s.companies)?s.companies.map(String):[]}))
   };
 }
 const EMPTY = {companies:[], centers:[], services:[]};
@@ -170,25 +179,29 @@ let state = {step:1};
 const app = document.getElementById("app");
 const compOf = id => data.companies.find(c => c.id === id);
 const centerOf = id => data.centers.find(c => c.id === id);
-const servicesFor = (coId, ceId) => data.services.filter(s => (!ceId || s.center === ceId) && centerOf(s.center) && (!s.companies.length || s.companies.includes(coId)));
+const servicesFor = coId => data.services.filter(s => (!s.companies.length || s.companies.includes(coId)) && s.places.some(p => centerOf(p.center)));
+const svcOf = id => data.services.find(s => s.id === id);
+const placesOf = se => (se ? se.places : []).filter(p => centerOf(p.center));
+const placeOf = () => placesOf(svcOf(state.se)).find(p => p.center === state.ce);
 const pinIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 15.8 12 22 12 22z" fill="none" stroke="var(--petrol2)" stroke-width="2.2"/><circle cx="12" cy="10.5" r="2.6" fill="var(--accent)"/></svg>';
 const toolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="var(--petrol2)" stroke-width="2.2"/><path d="M8 12l3 3 5-6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function urlBar(){
-  const co = state.co && compOf(state.co), se = state.se && data.services.find(s => s.id === state.se);
-  const key = co ? (co.cabKey || "") : "", rid = se && okContainer(se.container) ? se.container.trim() : "";
+  const co = state.co && compOf(state.co), pl = state.ce ? placeOf() : null;
+  const key = co ? (co.cabKey || "") : "", rid = pl && okContainer(pl.rid) ? pl.rid.trim() : "";
   const part = (val, ph) => val ? `<span class="u-on">${esc(val)}</span>` : `<span class="u-off">${ph}</span>`;
   const full = key && rid ? `${CAB}${key}/tb?rid=${rid}` : key ? `${CAB}${key}` : "";
-  return `<div class="ubar" aria-label="Bookinglink"><span class="u-lbl">Bookinglink</span><code>${esc(CAB)}${part(key, co ? "mangler CAB-nøgle" : "leasingselskab")}<span class="${rid?"":"u-dim"}">/tb?rid=</span>${part(rid, "service")}</code>${full?`<button class="btn sm" type="button" data-copy="${esc(full)}">Kopiér</button>`:""}</div>`;
+  return `<div class="ubar" aria-label="Bookinglink"><span class="u-lbl">Bookinglink</span><code>${esc(CAB)}${part(key, co ? "mangler CAB-nøgle" : "leasingselskab")}<span class="${rid?"":"u-dim"}">/tb?rid=</span>${part(rid, "service + modtagecenter")}</code>${full?`<button class="btn sm" type="button" data-copy="${esc(full)}">Kopiér</button>`:""}</div>`;
 }
 function stepsHtml(){
   const s = state.step, li = (n,t) => `<li class="${s===n?'on':s>n?'done':''}"><b>${s>n?'✓':n}</b>${t}</li>`;
-  return `<ol class="steps">${li(1,"Leasingselskab")}${li(2,"Modtagecenter")}${li(3,"Service")}${li(4,"Bekræft")}</ol>`;
+  return `<ol class="steps">${li(1,"Leasingselskab")}${li(2,"Service")}${li(3,"Modtagecenter")}${li(4,"Bekræft")}</ol>`;
 }
 function chosenBar(){
   const parts = [];
   if(state.co) parts.push(`<span>Selskab: <b>${esc(compOf(state.co)?.name)}</b></span>`);
-  if(state.ce) parts.push(`<span>Center: <b>${esc(centerOf(state.ce)?.name)}</b></span>`);
+  if(state.se) parts.push(`<span>Service: <b>${esc(svcOf(state.se)?.name)}</b></span>`);
+  if(state.ce && state.step >= 4) parts.push(`<span>Center: <b>${esc(centerOf(state.ce)?.name)}</b></span>`);
   return parts.length ? `<div class="chosen">${parts.join("")}<button class="link" type="button" data-back="1">Start forfra</button></div>` : "";
 }
 const slug = n => String(n||"").toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"oe").replace(/å/g,"aa").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -196,8 +209,8 @@ const coKey = c => c.cabKey ? c.cabKey : slug(c.name);
 let urlReady = false;
 function urlFor(){
   const q = new URLSearchParams(location.search); ["selskab","center","service"].forEach(k => q.delete(k));
-  const co = state.co && compOf(state.co), ce = state.ce && centerOf(state.ce), se = state.se && data.services.find(s => s.id === state.se);
-  if(co) q.set("selskab", coKey(co)); if(ce && state.step >= 3) q.set("center", slug(ce.name)); if(se && state.step >= 4) q.set("service", slug(se.name));
+  const co = state.co && compOf(state.co), se = state.se && svcOf(state.se), ce = state.ce && centerOf(state.ce);
+  if(co) q.set("selskab", coKey(co)); if(se && state.step >= 3) q.set("service", slug(se.name)); if(ce && state.step >= 4) q.set("center", slug(ce.name));
   const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "");
 }
 function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search){ try{ history.pushState(null, "", u); }catch(e){} } }
@@ -205,17 +218,17 @@ function applyUrl(){
   const q = new URLSearchParams(location.search), k = (q.get("selskab")||"").toLowerCase();
   const co = k && data.companies.find(c => coKey(c).toLowerCase() === k && servicesFor(c.id).length);
   if(!co){ state = {step:1}; return; }
-  const ids = [...new Set(servicesFor(co.id).map(s => s.center))];
-  const ce = data.centers.find(c => ids.includes(c.id) && slug(c.name) === q.get("center")) || (ids.length === 1 ? centerOf(ids[0]) : null);
-  if(!ce){ state = {step:2, co:co.id}; return; }
-  const se = servicesFor(co.id, ce.id).find(s => slug(s.name) === q.get("service"));
-  state = se ? {step:4, co:co.id, ce:ce.id, se:se.id} : {step:3, co:co.id, ce:ce.id};
+  const se = servicesFor(co.id).find(s => slug(s.name) === q.get("service"));
+  if(!se){ state = {step:2, co:co.id}; return; }
+  const pl = placesOf(se).find(p => slug(centerOf(p.center).name) === q.get("center"));
+  state = pl ? {step:4, co:co.id, se:se.id, ce:pl.center} : {step:3, co:co.id, se:se.id};
 }
 window.addEventListener("popstate", () => { applyUrl(); render(); });
 function render(){
   queueMicrotask(syncUrl);
   if(state.co && !compOf(state.co)) state = {step:1};
-  if(state.ce && !centerOf(state.ce)) state = {step:state.co?2:1, co:state.co};
+  if(state.se && !svcOf(state.se)) state = {step:state.co?2:1, co:state.co};
+  if(state.ce && !placeOf()) state = {step:state.se?3:state.co?2:1, co:state.co, se:state.se};
   let html = "";
   if(state.step === 1){
     const list = data.companies.filter(c => servicesFor(c.id).length);
@@ -223,19 +236,18 @@ function render(){
       ? `<div class="grid">${list.map(c=>`<button class="card co" type="button" data-co="${esc(c.id)}">${logoBox(c)}<span class="nm">${esc(c.name)}</span></button>`).join("")}</div>`
       : `<div class="empty">Der er ikke sat noget op endnu. Opret leasingselskaber, modtagecentre og services under <b>Indstillinger</b> nederst på siden.</div>`);
   } else if(state.step === 2){
-    const ids = [...new Set(servicesFor(state.co).map(s => s.center))];
-    const list = data.centers.filter(c => ids.includes(c.id));
-    html = `${chosenBar()}<h2>Hvor vil du aflevere bilen?</h2><p class="sub">Vælg det modtagecenter, der passer dig bedst.</p><div class="list">${list.map(c=>`<button class="card" type="button" data-ce="${esc(c.id)}"><span class="pin">${pinIcon}</span><span><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span><span class="go">Vælg →</span></button>`).join("")}</div>`;
-  } else if(state.step === 3){
-    const list = servicesFor(state.co, state.ce);
+    const list = servicesFor(state.co);
     html = `${chosenBar()}<h2>Hvad skal der ske med bilen?</h2><p class="sub">Vælg service.</p><div class="list">${list.map(s=>`<button class="card" type="button" data-se="${esc(s.id)}"><span class="pin">${toolIcon}</span><span><h3>${esc(s.name)}</h3>${s.desc?`<p>${esc(s.desc)}</p>`:""}${s.duration?`<span class="dur">Tager ca. ${esc(s.duration)} minutter</span>`:""}</span><span class="go">Vælg →</span></button>`).join("")}</div>`;
+  } else if(state.step === 3){
+    const list = placesOf(svcOf(state.se)).slice().sort((a,b) => (Date.parse(a.first)||Infinity) - (Date.parse(b.first)||Infinity));
+    html = `${chosenBar()}<h2>Hvor vil du aflevere bilen?</h2><p class="sub">Vælg modtagecenter. Centrene med den tidligste ledige tid står øverst.</p><div class="list">${list.map(p=>{ const c = centerOf(p.center), f = fmtFirst(p.first);
+      return `<button class="card" type="button" data-ce="${esc(c.id)}"><span class="pin">${pinIcon}</span><span><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span><span class="first">${f?`<small>Første ledige tid</small><b>${esc(f)}</b>`:`<small>Første ledige tid</small><b class="nf">Se tider</b>`}</span></button>`; }).join("")}</div>`;
   } else {
-    const co = compOf(state.co), ce = centerOf(state.ce), se = data.services.find(s => s.id === state.se);
-    if(!se){ state = {step:3, co:state.co, ce:state.ce}; return render(); }
+    const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce), pl = placeOf(), f = fmtFirst(pl.first), link = bookingLink(co, pl);
     html = `${chosenBar()}<h2>Din booking</h2><p class="sub">Tjek oplysningerne. Næste trin er at vælge tidspunkt.</p>
-      <dl class="summary"><div><dt>Leasingselskab</dt><dd>${esc(co.name)}</dd></div><div><dt>Modtagecenter</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div><div><dt>Service</dt><dd>${esc(se.name)}${se.duration?` · ca. ${esc(se.duration)} min.`:""}</dd></div>${ce.phone?`<div><dt>Telefon</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
-      ${bookingLink(co,se) ? `<a class="btn pri" href="${esc(bookingLink(co,se))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Vælg tidspunkt →</a><p class="hint" style="margin-top:10px">Du sendes til bookingportalen med depotet valgt på forhånd.</p>`
-        : `<div class="cab">Der mangler en CAB-nøgle for ${esc(co.name)}. Tilføj den under Indstillinger → Leasingselskaber.</div>`}`;
+      <dl class="summary"><div><dt>Leasingselskab</dt><dd>${esc(co.name)}</dd></div><div><dt>Service</dt><dd>${esc(se.name)}${se.duration?` · ca. ${esc(se.duration)} min.`:""}</dd></div><div><dt>Modtagecenter</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div>${f?`<div><dt>Første ledige tid</dt><dd>${esc(f)}</dd></div>`:""}${ce.phone?`<div><dt>Telefon</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
+      ${link ? `<a class="btn pri" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Vælg tidspunkt →</a><p class="hint" style="margin-top:10px">Du sendes til bookingportalen med modtagecentret valgt på forhånd.</p>`
+        : `<div class="cab">${co.cabKey ? "Der mangler en RID-nøgle for denne service på dette modtagecenter." : `Der mangler en CAB-nøgle for ${esc(co.name)}. Tilføj den under Indstillinger → Leasingselskaber.`}</div>`}`;
   }
   app.innerHTML = stepsHtml() + urlBar() + `<div class="fade">${html}</div>`;
 }
@@ -244,9 +256,9 @@ app.addEventListener("click", async e => {
   if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Kopieret"; }catch(err){ cp.textContent = "Kunne ikke kopiere"; } setTimeout(()=>{ cp.textContent = "Kopiér"; }, 1800); return; }
   const t = e.target.closest("[data-co],[data-ce],[data-se],[data-back]"); if(!t) return;
   if(t.dataset.back){ state = {step:1}; }
-  else if(t.dataset.co){ state = {step:2, co:t.dataset.co}; const ids = [...new Set(servicesFor(state.co).map(s=>s.center))]; if(ids.length === 1) state = {step:3, co:state.co, ce:ids[0]}; }
-  else if(t.dataset.ce){ state = {step:3, co:state.co, ce:t.dataset.ce}; }
-  else if(t.dataset.se){ state = {step:4, co:state.co, ce:state.ce, se:t.dataset.se}; }
+  else if(t.dataset.co){ state = {step:2, co:t.dataset.co}; }
+  else if(t.dataset.se){ state = {step:3, co:state.co, se:t.dataset.se}; }
+  else if(t.dataset.ce){ state = {step:4, co:state.co, se:state.se, ce:t.dataset.ce}; }
   render(); app.scrollIntoView({block:"start", behavior:"smooth"});
 });
 
@@ -257,7 +269,7 @@ const flash = t => { toast.textContent = t; clearTimeout(flash.t); flash.t = set
 const LABEL = {companies:["leasingselskab","Nyt leasingselskab"], centers:["modtagecenter","Nyt modtagecenter"], services:["service","Ny service"]};
 
 function itemLabel(kind, o){
-  if(kind === "services"){ const c = draft.centers.find(x=>x.id===o.center); return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(c?.name||"Intet center")}</small></span>${okContainer(o.container)?`<small>${esc(o.container.slice(0,8))}…</small>`:`<small class="warn">mangler RID</small>`}`; }
+  if(kind === "services"){ const pl = o.places.filter(p => draft.centers.some(c => c.id === p.center)); const bad = pl.some(p => !okContainer(p.rid)) || !pl.length; return `<span>${esc(o.name||"(uden navn)")}<br><small>${pl.length} modtagecent${pl.length===1?"er":"re"}</small></span>${bad?`<small class="warn">mangler RID</small>`:""}`; }
   if(kind === "centers") return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(o.city)}</small></span>`;
   return `<span>${esc(o.name||"(uden navn)")}</span>`;
 }
@@ -279,12 +291,11 @@ function renderCfg(){
       + `<div class="acts"><button class="btn sm" type="button" id="importCo">Hent fra nuværende forløb</button><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
-      + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.center===o.id).length} services hører til dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
+      + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length} services tilbydes på dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
   } else {
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
       + f("Varighed (min.)","duration",'inputmode="numeric" placeholder="fx 40"')
-      + `<div class="row"><label for="f_center">Modtagecenter</label><select id="f_center" data-k="center"><option value="">Vælg modtagecenter …</option>${draft.centers.map(c=>`<option value="${esc(c.id)}"${c.id===o.center?" selected":""}>${esc(c.name||"(uden navn)")}</option>`).join("")}</select></div>`
-      + `<div class="row"><label for="f_container">RID-nøgle</label><div><input id="f_container" data-k="container" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" value="${esc(o.container)}" class="${o.container&&!okContainer(o.container)?"bad":""}"><p class="hint">Kun depotets RID-nøgle (Resource Container Id i CABplan). Resten af bookinglinket bygges automatisk ud fra kundens valg af leasingselskab.</p></div></div>`
+      + `<div class="row"><span class="rl">Modtagecentre</span><div>${draft.centers.length ? `<div class="places">${draft.centers.map(c=>{ const p = o.places.find(x=>x.center===c.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-pc="${esc(c.id)}"${p?" checked":""}>${esc(c.name||"(uden navn)")}</label>${p?`<div class="pf"><label>RID-nøgle<input data-prid="${esc(c.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label><label>Første ledige tid<input type="datetime-local" data-pfirst="${esc(c.id)}" value="${esc(p.first)}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de modtagecentre, der tilbyder servicen, og indsæt depotets RID-nøgle for hvert center. Resten af bookinglinket bygges automatisk.</p>` : `<p class="hint">Opret modtagecentre først.</p>`}</div></div>`
       + `<div class="row"><span class="rl">Leasingselskaber</span><div><div class="chips">${draft.companies.map(c=>`<label><input type="checkbox" data-sc="${esc(c.id)}"${!o.companies.length||o.companies.includes(c.id)?" checked":""}>${esc(c.name||"(uden navn)")}</label>`).join("") || '<span class="hint">Opret leasingselskaber først.</span>'}</div><p class="hint">Fjern fluebenet ved de selskaber, der ikke skal kunne vælge denne service.</p></div></div>`
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet service</button></div>`;
   }
@@ -295,12 +306,15 @@ itemsEl.addEventListener("click", e => { const b = e.target.closest("[data-id]")
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b){ tab = b.dataset.tab; renderCfg(); } });
 document.getElementById("add").addEventListener("click", () => {
   const o = tab==="companies" ? {id:uid(), name:LABEL.companies[1]} : tab==="centers" ? {id:uid(), name:LABEL.centers[1], address:"", zip:"", city:"", phone:""}
-    : {id:uid(), name:LABEL.services[1], desc:"", duration:"", center:(draft.centers.find(c=>c.id===sel.centers)||draft.centers[0])?.id||"", container:"", companies:[]};
+    : {id:uid(), name:LABEL.services[1], desc:"", duration:"", places:[], companies:[]};
   draft[tab].push(o); sel[tab] = o.id; renderCfg(); document.getElementById("f_name")?.select();
 });
 ed.addEventListener("input", e => {
   const o = current(); if(!o) return; const el = e.target;
-  if(el.dataset.k === "container" && /rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
+  if(el.dataset.prid !== undefined){ if(/rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
+    const p = o.places.find(x => x.center === el.dataset.prid); if(p){ p.rid = el.value.trim(); el.classList.toggle("bad", !!el.value && !okContainer(el.value)); }
+    const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
+  if(el.dataset.pfirst !== undefined){ const p = o.places.find(x => x.center === el.dataset.pfirst); if(p) p.first = el.value; return; }
   if(el.dataset.k === "cabKey" && /^https?:\/\//i.test(el.value.trim())){ el.value = keyFrom(el.value); flash("CAB-nøgle hentet fra linket"); }
   if(el.dataset.k){ o[el.dataset.k] = el.dataset.k==="container"||el.dataset.k==="cabKey" ? el.value.trim() : el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
@@ -309,14 +323,14 @@ ed.addEventListener("input", e => {
     o.companies = on.length === draft.companies.length ? [] : on; }
 });
 ed.addEventListener("change", async e => {
-  if(e.target.id === "f_center"){ const o = current(); if(o){ o.center = e.target.value; renderCfg(); } }
+  if(e.target.dataset.pc !== undefined){ const o = current(); if(o){ const id = e.target.dataset.pc; if(e.target.checked){ if(!o.places.some(p=>p.center===id)) o.places.push({center:id, rid:"", first:""}); } else o.places = o.places.filter(p => p.center !== id); renderCfg(); ed.querySelector(`[data-prid="${CSS.escape(id)}"]`)?.focus(); } }
   if(e.target.id === "logoFile" && e.target.files[0]) setLogo(e.target.files[0]);
 });
 ed.addEventListener("click", async e => {
   const o = current();
   if(e.target.id === "rmLogo" && o){ delete o.logo; renderCfg(); }
   if(e.target.id === "del" && o){
-    if(tab==="centers"){ const n = draft.services.filter(s=>s.center===o.id).length; if(n && !e.target.dataset.sure){ e.target.dataset.sure = "1"; e.target.textContent = `Slet alligevel (${n} services mister deres center)`; return; } draft.services.forEach(s=>{ if(s.center===o.id) s.center = ""; }); }
+    if(tab==="centers"){ const n = draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length; if(n && !e.target.dataset.sure){ e.target.dataset.sure = "1"; e.target.textContent = `Slet alligevel (fjernes fra ${n} services)`; return; } draft.services.forEach(s=>{ s.places = s.places.filter(p=>p.center!==o.id); }); }
     if(tab==="companies") draft.services.forEach(s=>{ s.companies = s.companies.filter(id=>id!==o.id); });
     draft[tab] = draft[tab].filter(x => x.id !== o.id); sel[tab] = null; renderCfg(); flash("Slettet – tryk Gem og luk for at gemme");
   }
@@ -364,8 +378,9 @@ document.getElementById("closeCfg").addEventListener("click", () => dlg.close())
 let saving = false;
 document.getElementById("save").addEventListener("click", async () => {
   if(saving) return;
-  const bad = draft.services.find(s => !okContainer(s.container)); if(bad){ tab = "services"; sel.services = bad.id; renderCfg(); flash(`Servicen "${bad.name}" mangler en gyldig RID-nøgle`); return; }
-  const noC = draft.services.find(s => !draft.centers.some(c => c.id === s.center)); if(noC){ tab = "services"; sel.services = noC.id; renderCfg(); flash(`Servicen "${noC.name}" mangler et modtagecenter`); return; }
+  draft.services.forEach(sv => { sv.places = sv.places.filter(p => draft.centers.some(c => c.id === p.center)); });
+  const noC = draft.services.find(sv => !sv.places.length); if(noC){ tab = "services"; sel.services = noC.id; renderCfg(); flash(`Servicen "${noC.name}" skal tilbydes på mindst ét modtagecenter`); return; }
+  const bad = draft.services.find(sv => sv.places.some(p => !okContainer(p.rid))); if(bad){ const p = bad.places.find(p => !okContainer(p.rid)), c = draft.centers.find(c => c.id === p.center); tab = "services"; sel.services = bad.id; renderCfg(); flash(`"${bad.name}" mangler en gyldig RID-nøgle for ${c?.name||"et modtagecenter"}`); return; }
   data = clone(draft); const ok = store(); state = {step:1}; render();
   if(!gh.token){ if(ok){ dlg.close(); return; } flash("Kunne ikke gemme – prøv mindre logoer"); return; }
   const btn = document.getElementById("save"); saving = true; btn.disabled = true; btn.textContent = "Udgiver …";
