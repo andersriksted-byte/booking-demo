@@ -257,7 +257,7 @@ const flash = t => { toast.textContent = t; clearTimeout(flash.t); flash.t = set
 const LABEL = {companies:["leasingselskab","Nyt leasingselskab"], centers:["modtagecenter","Nyt modtagecenter"], services:["service","Ny service"]};
 
 function itemLabel(kind, o){
-  if(kind === "services"){ const c = draft.centers.find(x=>x.id===o.center); return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(c?.name||"Intet center")}</small></span>${okContainer(o.container)?`<small>${esc(o.container.slice(0,8))}…</small>`:`<small class="warn">mangler id</small>`}`; }
+  if(kind === "services"){ const c = draft.centers.find(x=>x.id===o.center); return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(c?.name||"Intet center")}</small></span>${okContainer(o.container)?`<small>${esc(o.container.slice(0,8))}…</small>`:`<small class="warn">mangler RID</small>`}`; }
   if(kind === "centers") return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(o.city)}</small></span>`;
   return `<span>${esc(o.name||"(uden navn)")}</span>`;
 }
@@ -284,7 +284,7 @@ function renderCfg(){
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
       + f("Varighed (min.)","duration",'inputmode="numeric" placeholder="fx 40"')
       + `<div class="row"><label for="f_center">Modtagecenter</label><select id="f_center" data-k="center"><option value="">Vælg modtagecenter …</option>${draft.centers.map(c=>`<option value="${esc(c.id)}"${c.id===o.center?" selected":""}>${esc(c.name||"(uden navn)")}</option>`).join("")}</select></div>`
-      + `<div class="row"><label for="f_container">Resource container</label><div><input id="f_container" data-k="container" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" value="${esc(o.container)}" class="${o.container&&!okContainer(o.container)?"bad":""}"><p class="hint">Depotets Resource Container Id i CABplan (sendes som <code>rid</code> i bookinglinket). Du kan også sætte hele bookinglinket ind – så hentes id'et automatisk.</p></div></div>`
+      + `<div class="row"><label for="f_container">RID-nøgle</label><div><input id="f_container" data-k="container" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" value="${esc(o.container)}" class="${o.container&&!okContainer(o.container)?"bad":""}"><p class="hint">Kun depotets RID-nøgle (Resource Container Id i CABplan). Resten af bookinglinket bygges automatisk ud fra kundens valg af leasingselskab.</p></div></div>`
       + `<div class="row"><span class="rl">Leasingselskaber</span><div><div class="chips">${draft.companies.map(c=>`<label><input type="checkbox" data-sc="${esc(c.id)}"${!o.companies.length||o.companies.includes(c.id)?" checked":""}>${esc(c.name||"(uden navn)")}</label>`).join("") || '<span class="hint">Opret leasingselskaber først.</span>'}</div><p class="hint">Fjern fluebenet ved de selskaber, der ikke skal kunne vælge denne service.</p></div></div>`
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet service</button></div>`;
   }
@@ -300,7 +300,7 @@ document.getElementById("add").addEventListener("click", () => {
 });
 ed.addEventListener("input", e => {
   const o = current(); if(!o) return; const el = e.target;
-  if(el.dataset.k === "container" && /rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Resource container-id hentet fra linket"); }
+  if(el.dataset.k === "container" && /rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
   if(el.dataset.k === "cabKey" && /^https?:\/\//i.test(el.value.trim())){ el.value = keyFrom(el.value); flash("CAB-nøgle hentet fra linket"); }
   if(el.dataset.k){ o[el.dataset.k] = el.dataset.k==="container"||el.dataset.k==="cabKey" ? el.value.trim() : el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
@@ -364,7 +364,7 @@ document.getElementById("closeCfg").addEventListener("click", () => dlg.close())
 let saving = false;
 document.getElementById("save").addEventListener("click", async () => {
   if(saving) return;
-  const bad = draft.services.find(s => !okContainer(s.container)); if(bad){ tab = "services"; sel.services = bad.id; renderCfg(); flash(`Servicen "${bad.name}" mangler et gyldigt resource container-id`); return; }
+  const bad = draft.services.find(s => !okContainer(s.container)); if(bad){ tab = "services"; sel.services = bad.id; renderCfg(); flash(`Servicen "${bad.name}" mangler en gyldig RID-nøgle`); return; }
   const noC = draft.services.find(s => !draft.centers.some(c => c.id === s.center)); if(noC){ tab = "services"; sel.services = noC.id; renderCfg(); flash(`Servicen "${noC.name}" mangler et modtagecenter`); return; }
   data = clone(draft); const ok = store(); state = {step:1}; render();
   if(!gh.token){ if(ok){ dlg.close(); return; } flash("Kunne ikke gemme – prøv mindre logoer"); return; }
