@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T13:48:35.852Z",
+  "updated": "2026-12-04T13:55:08.458Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -36,7 +36,7 @@
     {
       "id": "mx90ricnmxryi",
       "name": "Drop-off",
-      "desc": "",
+      "desc": "Du stiller bilen i vores drop-off/modtagelse og får en kvittering. Rapporten / slutafregning tilsendes efterfølgende på din mail fra dit leasingselskab.",
       "duration": "5",
       "places": [
         {
