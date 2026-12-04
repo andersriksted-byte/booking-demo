@@ -417,7 +417,7 @@ async function loadFile(){
     const d = await r.json(), list = normalize(d); if(!list || !list.length) return;
     fileUpdated = Date.parse(d.updated) || 0;
     if(!localSavedAt || fileUpdated >= localSavedAt){ companies = list; source = "fil";
-      if(state.co!=null && !companies[state.co]) state = {step:1, co:null}; render(); }
+      applyUrl(); render(); }
   }catch(e){}
 }
 
@@ -443,7 +443,27 @@ function optCard(key){
   return `<button class="opt miss" type="button" data-miss="${key}">${inner}<div class="go">${L().missing}</div></div></button>`;
 }
 
+const TYPE_SLUG = {pre:"pre-inspektion", insp:"inspektion", drop:"drop-off", pickup:"afhentning"};
+const slug = n => String(n||"").toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"oe").replace(/å/g,"aa").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+function urlFor(){
+  const q = new URLSearchParams(location.search); q.delete("selskab"); q.delete("booking");
+  const c = state.step >= 2 ? companies[state.co] : null;
+  if(c){ q.set("selskab", slug(c.name)); if(state.step===3 && state.type) q.set("booking", TYPE_SLUG[state.type]); }
+  const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "") + location.hash;
+}
+let urlReady = false;
+function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search + location.hash){ try{ history.pushState(null, "", u); }catch(e){} } }
+function applyUrl(){
+  const q = new URLSearchParams(location.search), sc = q.get("selskab"), sb = q.get("booking");
+  const i = sc ? companies.findIndex(c => slug(c.name) === sc && avail(c)) : -1;
+  if(i < 0){ state = {step:1, co:null}; return; }
+  const k = Object.keys(TYPE_SLUG).find(k => TYPE_SLUG[k] === sb);
+  if(k && EMBED && isOn(companies[i],k) && okUrl((companies[i].links||{})[k])) state = {step:3, co:i, type:k};
+  else state = {step:2, co:i};
+}
+window.addEventListener("popstate", () => { applyUrl(); render(); });
 function render(){
+  queueMicrotask(syncUrl);
   document.body.classList.toggle("wide", !!(EMBED && state.step===3 && state.type));
   if(state.step===3 && state.type && companies[state.co]){
     const c = companies[state.co], t = TT(state.type), url = c.links[state.type].trim();
@@ -668,8 +688,9 @@ document.getElementById("loadJson")?.addEventListener("click", () => {
 });
 
 applyStatic();
+applyUrl();
 render();
-loadFile();
+loadFile().finally(() => { urlReady = true; syncUrl(); });
 }
 </script>
 </body>
