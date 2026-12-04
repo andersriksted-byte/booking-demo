@@ -55,7 +55,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 6px}
 .summary div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
 .summary dt{color:var(--mute);font-size:15px}.summary dd{margin:0;font-weight:600}
 .cab{border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;font-size:15px}
-.cab b{font-size:20px;letter-spacing:.02em}
+.cab b{font-size:16px;overflow-wrap:anywhere}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
 footer{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;justify-content:flex-end}
 .btn{font:inherit;font-weight:600;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -136,13 +136,18 @@ const HUES = ["#0f4c5c","#7a2e4d","#2f5d3a","#3b3f8f","#8a4b16","#1f6f8b","#5b3a
 const hue = n => { let h=0; for(const ch of String(n)) h=(h*31+ch.charCodeAt(0))>>>0; return HUES[h%HUES.length]; };
 const initials = n => esc(String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase());
 const logoBox = c => okLogo(c.logo) ? `<span class="logo"><img src="${esc(c.logo)}" alt=""></span>` : `<span class="logo mg" style="background:${hue(c.name)}">${initials(c.name)}</span>`;
-const okContainer = v => /^\d+$/.test(String(v||"").trim());
+const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const okContainer = v => { const t = String(v||"").trim(); return GUID.test(t) || /^\d+$/.test(t); };
+const ridFrom = v => { const t = String(v||"").trim(); const m = t.match(/[?&]rid=([^&#\s]+)/i); return m ? decodeURIComponent(m[1]) : t; };
+const keyFrom = v => { const t = String(v||"").trim(); try{ if(/^https?:\/\//i.test(t)){ const u = new URL(t); return decodeURIComponent(u.pathname.split("/").filter(Boolean)[0]||""); } }catch(e){} return t.replace(/^\/+|\/+$/g,""); };
+const CAB = "https://automotive-damageinspection.cabgroup.net/";
+const bookingLink = (co, se) => co && co.cabKey && okContainer(se.container) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(se.container.trim())}` : "";
 
 function normalize(d){
   if(!d || typeof d !== "object") return null;
   const arr = x => Array.isArray(x) ? x.filter(o => o && typeof o === "object") : [];
   return {
-    companies: arr(d.companies).map(c => ({id:String(c.id||uid()), name:String(c.name||""), ...(okLogo(c.logo)?{logo:String(c.logo)}:{})})),
+    companies: arr(d.companies).map(c => ({id:String(c.id||uid()), name:String(c.name||""), cabKey:String(c.cabKey||""), ...(okLogo(c.logo)?{logo:String(c.logo)}:{})})),
     centers: arr(d.centers).map(c => ({id:String(c.id||uid()), name:String(c.name||""), address:String(c.address||""), zip:String(c.zip||""), city:String(c.city||""), phone:String(c.phone||"")})),
     services: arr(d.services).map(s => ({id:String(s.id||uid()), name:String(s.name||""), desc:String(s.desc||""), duration:String(s.duration||""), center:String(s.center||""), container:String(s.container||""), companies:Array.isArray(s.companies)?s.companies.map(String):[]}))
   };
@@ -192,7 +197,8 @@ function render(){
     if(!se){ state = {step:3, co:state.co, ce:state.ce}; return render(); }
     html = `${chosenBar()}<h2>Din booking</h2><p class="sub">Tjek oplysningerne. Næste trin er at vælge tidspunkt.</p>
       <dl class="summary"><div><dt>Leasingselskab</dt><dd>${esc(co.name)}</dd></div><div><dt>Modtagecenter</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div><div><dt>Service</dt><dd>${esc(se.name)}${se.duration?` · ca. ${esc(se.duration)} min.`:""}</dd></div>${ce.phone?`<div><dt>Telefon</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
-      <div class="cab">Bookingen sendes til CABplan på resource container <b>${esc(se.container||"– mangler –")}</b>.<br><span class="hint">Demo: der sendes endnu ikke noget til CABplan.</span></div>`;
+      ${bookingLink(co,se) ? `<a class="btn pri" href="${esc(bookingLink(co,se))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Vælg tidspunkt →</a><p class="hint" style="margin-top:10px">Du sendes til bookingportalen med depotet valgt på forhånd.</p>`
+        : `<div class="cab">Der mangler en CAB-nøgle for ${esc(co.name)}. Tilføj den under Indstillinger → Leasingselskaber.</div>`}`;
   }
   app.innerHTML = stepsHtml() + `<div class="fade">${html}</div>`;
 }
@@ -212,7 +218,7 @@ const flash = t => { toast.textContent = t; clearTimeout(flash.t); flash.t = set
 const LABEL = {companies:["leasingselskab","Nyt leasingselskab"], centers:["modtagecenter","Nyt modtagecenter"], services:["service","Ny service"]};
 
 function itemLabel(kind, o){
-  if(kind === "services"){ const c = draft.centers.find(x=>x.id===o.center); return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(c?.name||"Intet center")}</small></span>${okContainer(o.container)?`<small>${esc(o.container)}</small>`:`<small class="warn">mangler nr.</small>`}`; }
+  if(kind === "services"){ const c = draft.centers.find(x=>x.id===o.center); return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(c?.name||"Intet center")}</small></span>${okContainer(o.container)?`<small>${esc(o.container.slice(0,8))}…</small>`:`<small class="warn">mangler id</small>`}`; }
   if(kind === "centers") return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(o.city)}</small></span>`;
   return `<span>${esc(o.name||"(uden navn)")}</span>`;
 }
@@ -230,7 +236,7 @@ function renderCfg(){
   const f = (lbl, key, attrs="") => `<div class="row"><label for="f_${key}">${lbl}</label><input id="f_${key}" data-k="${key}" value="${esc(o[key])}" ${attrs}></div>`;
   let h = "";
   if(tab === "companies"){
-    h = f("Navn","name") + `<div class="row"><span class="rl">Logo</span><div><div class="lg"><span class="prev">${okLogo(o.logo)?`<img src="${esc(o.logo)}" alt="">`:"Intet logo"}</span><input type="file" accept="image/*,.svg" id="logoFile" aria-label="Upload logo">${okLogo(o.logo)?`<button class="btn sm" type="button" id="rmLogo">Fjern logo</button>`:""}</div><p class="hint">Upload en fil, eller kopiér et billede og tryk Cmd+V / Ctrl+V her.</p></div></div>`
+    h = f("Navn","name") + `<div class="row"><label for="f_cabKey">CAB-nøgle</label><div><input id="f_cabKey" data-k="cabKey" value="${esc(o.cabKey)}" placeholder="fx Nordanialeasing" spellcheck="false"><p class="hint">Selskabets nøgle i bookingportalen – den del af linket, der står efter cabgroup.net/. Du kan også sætte hele linket ind.</p></div></div>` + `<div class="row"><span class="rl">Logo</span><div><div class="lg"><span class="prev">${okLogo(o.logo)?`<img src="${esc(o.logo)}" alt="">`:"Intet logo"}</span><input type="file" accept="image/*,.svg" id="logoFile" aria-label="Upload logo">${okLogo(o.logo)?`<button class="btn sm" type="button" id="rmLogo">Fjern logo</button>`:""}</div><p class="hint">Upload en fil, eller kopiér et billede og tryk Cmd+V / Ctrl+V her.</p></div></div>`
       + `<div class="acts"><button class="btn sm" type="button" id="importCo">Hent fra nuværende forløb</button><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
@@ -239,7 +245,7 @@ function renderCfg(){
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
       + f("Varighed (min.)","duration",'inputmode="numeric" placeholder="fx 40"')
       + `<div class="row"><label for="f_center">Modtagecenter</label><select id="f_center" data-k="center"><option value="">Vælg modtagecenter …</option>${draft.centers.map(c=>`<option value="${esc(c.id)}"${c.id===o.center?" selected":""}>${esc(c.name||"(uden navn)")}</option>`).join("")}</select></div>`
-      + `<div class="row"><label for="f_container">Resource container</label><div><input id="f_container" data-k="container" inputmode="numeric" placeholder="fx 1042" value="${esc(o.container)}" class="${o.container&&!okContainer(o.container)?"bad":""}"><p class="hint">Nummeret på depotet i CABplan, som bookingen skal sendes til. Kun tal.</p></div></div>`
+      + `<div class="row"><label for="f_container">Resource container</label><div><input id="f_container" data-k="container" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" value="${esc(o.container)}" class="${o.container&&!okContainer(o.container)?"bad":""}"><p class="hint">Depotets Resource Container Id i CABplan (sendes som <code>rid</code> i bookinglinket). Du kan også sætte hele bookinglinket ind – så hentes id'et automatisk.</p></div></div>`
       + `<div class="row"><span class="rl">Leasingselskaber</span><div><div class="chips">${draft.companies.map(c=>`<label><input type="checkbox" data-sc="${esc(c.id)}"${!o.companies.length||o.companies.includes(c.id)?" checked":""}>${esc(c.name||"(uden navn)")}</label>`).join("") || '<span class="hint">Opret leasingselskaber først.</span>'}</div><p class="hint">Fjern fluebenet ved de selskaber, der ikke skal kunne vælge denne service.</p></div></div>`
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet service</button></div>`;
   }
@@ -255,7 +261,9 @@ document.getElementById("add").addEventListener("click", () => {
 });
 ed.addEventListener("input", e => {
   const o = current(); if(!o) return; const el = e.target;
-  if(el.dataset.k){ o[el.dataset.k] = el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
+  if(el.dataset.k === "container" && /rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Resource container-id hentet fra linket"); }
+  if(el.dataset.k === "cabKey" && /^https?:\/\//i.test(el.value.trim())){ el.value = keyFrom(el.value); flash("CAB-nøgle hentet fra linket"); }
+  if(el.dataset.k){ o[el.dataset.k] = el.dataset.k==="container"||el.dataset.k==="cabKey" ? el.value.trim() : el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
   if(el.dataset.sc !== undefined){ const on = [...ed.querySelectorAll("[data-sc]")].filter(x=>x.checked).map(x=>x.dataset.sc);
     if(!on.length){ el.checked = true; flash("Mindst ét leasingselskab skal kunne vælge servicen – slet servicen i stedet"); return; }
@@ -317,7 +325,7 @@ document.getElementById("closeCfg").addEventListener("click", () => dlg.close())
 let saving = false;
 document.getElementById("save").addEventListener("click", async () => {
   if(saving) return;
-  const bad = draft.services.find(s => !okContainer(s.container)); if(bad){ tab = "services"; sel.services = bad.id; renderCfg(); flash(`Servicen "${bad.name}" mangler et gyldigt resource container-nummer`); return; }
+  const bad = draft.services.find(s => !okContainer(s.container)); if(bad){ tab = "services"; sel.services = bad.id; renderCfg(); flash(`Servicen "${bad.name}" mangler et gyldigt resource container-id`); return; }
   const noC = draft.services.find(s => !draft.centers.some(c => c.id === s.center)); if(noC){ tab = "services"; sel.services = noC.id; renderCfg(); flash(`Servicen "${noC.name}" mangler et modtagecenter`); return; }
   data = clone(draft); const ok = store(); state = {step:1}; render();
   if(!gh.token){ if(ok){ dlg.close(); return; } flash("Kunne ikke gemme – prøv mindre logoer"); return; }
