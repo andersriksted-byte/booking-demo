@@ -291,6 +291,7 @@ function renderCfg(){
       + `<div class="acts"><button class="btn sm" type="button" id="importCo">Hent fra nuværende forløb</button><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
+      + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label><label>Første ledige tid<input type="datetime-local" data-psfirst="${esc(sv.id)}" value="${esc(p.first)}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
       + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length} services tilbydes på dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
   } else {
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
@@ -314,6 +315,9 @@ ed.addEventListener("input", e => {
   if(el.dataset.prid !== undefined){ if(/rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
     const p = o.places.find(x => x.center === el.dataset.prid); if(p){ p.rid = el.value.trim(); el.classList.toggle("bad", !!el.value && !okContainer(el.value)); }
     const it = itemsEl.querySelector(`[data-id="${CSS.escape(o.id)}"]`); if(it) it.innerHTML = itemLabel(tab, o); return; }
+  if(el.dataset.psrid !== undefined){ if(/rid=/i.test(el.value)){ el.value = ridFrom(el.value); flash("Kun RID-nøglen er gemt – resten af linket bygges automatisk"); }
+    const sv = draft.services.find(x => x.id === el.dataset.psrid), p = sv && sv.places.find(x => x.center === o.id); if(p){ p.rid = el.value.trim(); el.classList.toggle("bad", !!el.value && !okContainer(el.value)); } return; }
+  if(el.dataset.psfirst !== undefined){ const sv = draft.services.find(x => x.id === el.dataset.psfirst), p = sv && sv.places.find(x => x.center === o.id); if(p) p.first = el.value; return; }
   if(el.dataset.pfirst !== undefined){ const p = o.places.find(x => x.center === el.dataset.pfirst); if(p) p.first = el.value; return; }
   if(el.dataset.k === "cabKey" && /^https?:\/\//i.test(el.value.trim())){ el.value = keyFrom(el.value); flash("CAB-nøgle hentet fra linket"); }
   if(el.dataset.k){ o[el.dataset.k] = el.dataset.k==="container"||el.dataset.k==="cabKey" ? el.value.trim() : el.value; if(el.dataset.k==="container") el.classList.toggle("bad", !!el.value && !okContainer(el.value));
@@ -323,6 +327,7 @@ ed.addEventListener("input", e => {
     o.companies = on.length === draft.companies.length ? [] : on; }
 });
 ed.addEventListener("change", async e => {
+  if(e.target.dataset.ps !== undefined){ const o = current(), sv = draft.services.find(x => x.id === e.target.dataset.ps); if(o && sv){ if(e.target.checked){ if(!sv.places.some(p=>p.center===o.id)) sv.places.push({center:o.id, rid:"", first:""}); } else sv.places = sv.places.filter(p => p.center !== o.id); renderCfg(); ed.querySelector(`[data-psrid="${CSS.escape(sv.id)}"]`)?.focus(); } return; }
   if(e.target.dataset.pc !== undefined){ const o = current(); if(o){ const id = e.target.dataset.pc; if(e.target.checked){ if(!o.places.some(p=>p.center===id)) o.places.push({center:id, rid:"", first:""}); } else o.places = o.places.filter(p => p.center !== id); renderCfg(); ed.querySelector(`[data-prid="${CSS.escape(id)}"]`)?.focus(); } }
   if(e.target.id === "logoFile" && e.target.files[0]) setLogo(e.target.files[0]);
 });
