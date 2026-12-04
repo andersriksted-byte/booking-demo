@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T13:31:08.970Z",
+  "updated": "2026-12-04T13:34:26.443Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -26,6 +26,15 @@
       "duration": "5",
       "center": "mx8zvgv2fg69j",
       "container": "c48c85f5-1e6b-4346-bd63-3edce2bd6dc2",
+      "companies": []
+    },
+    {
+      "id": "mx90ympxtyv8w",
+      "name": "Inspektion",
+      "desc": "",
+      "duration": "40",
+      "center": "mx8zvgv2fg69j",
+      "container": "61debb3d-2a92-4166-a8d8-e457224469ec",
       "companies": []
     }
   ]
