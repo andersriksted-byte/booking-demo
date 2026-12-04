@@ -65,7 +65,8 @@ h2{font-size:24px;line-height:1.2;margin:0 0 6px}
 .cab{border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;font-size:15px}
 .cab b{font-size:16px;overflow-wrap:anywhere}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
-footer{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;justify-content:flex-end}
+footer{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.urlwrap{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 14px}.urlwrap .ubar{margin:0;background:var(--card)}
 .btn{font:inherit;font-weight:600;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .btn.pri{background:var(--petrol);border-color:var(--petrol);color:#fff}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .btn.danger{color:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}
@@ -121,7 +122,8 @@ input.bad{border-color:#b42318}
   <h1>Book inspektion eller aflevering af din leasingbil</h1>
 </header>
 <main><section class="panel" id="app" aria-live="polite"></section></main>
-<footer><button class="btn sm" id="openCfg" type="button">Indstillinger</button></footer>
+<div class="urlwrap" id="urlWrap" hidden></div>
+<footer><button class="btn sm" id="toggleUrl" type="button" aria-expanded="false" aria-controls="urlWrap">Vis URL</button><button class="btn sm" id="openCfg" type="button">Indstillinger</button></footer>
 
 <dialog id="cfg" aria-labelledby="cfgTitle">
   <div class="dh"><h2 id="cfgTitle">Indstillinger</h2><button class="btn sm" type="button" id="closeCfg">Luk</button></div>
@@ -247,8 +249,14 @@ function render(){
       ${link ? `<a class="btn pri" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Vælg tidspunkt →</a><p class="hint" style="margin-top:10px">Du sendes til bookingportalen med modtagecentret valgt på forhånd.</p>`
         : `<div class="cab">${co.cabKey ? "Der mangler en RID-nøgle for denne service på dette modtagecenter." : `Der mangler en CAB-nøgle for ${esc(co.name)}. Tilføj den under Indstillinger → Leasingselskaber.`}</div>`}`;
   }
-  app.innerHTML = stepsHtml() + urlBar() + `<div class="fade">${html}</div>`;
+  app.innerHTML = stepsHtml() + `<div class="fade">${html}</div>`;
+  const uw = document.getElementById("urlWrap"); if(!uw.hidden) uw.innerHTML = urlBar();
 }
+const uw = document.getElementById("urlWrap"), tu = document.getElementById("toggleUrl");
+function setUrlVisible(on){ uw.hidden = !on; tu.textContent = on ? "Skjul URL" : "Vis URL"; tu.setAttribute("aria-expanded", on); if(on) uw.innerHTML = urlBar(); try{ localStorage.setItem("booking-alt-showurl", on ? "1" : ""); }catch(e){} }
+tu.addEventListener("click", () => setUrlVisible(uw.hidden));
+uw.addEventListener("click", async e => { const cp = e.target.closest("[data-copy]"); if(!cp) return; try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Kopieret"; }catch(err){ cp.textContent = "Kunne ikke kopiere"; } setTimeout(()=>{ cp.textContent = "Kopiér"; }, 1800); });
+try{ if(localStorage.getItem("booking-alt-showurl")) setUrlVisible(true); }catch(e){}
 app.addEventListener("click", async e => {
   const cp = e.target.closest("[data-copy]");
   if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Kopieret"; }catch(err){ cp.textContent = "Kunne ikke kopiere"; } setTimeout(()=>{ cp.textContent = "Kopiér"; }, 1800); return; }
