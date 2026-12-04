@@ -176,7 +176,29 @@ function chosenBar(){
   if(state.ce) parts.push(`<span>Center: <b>${esc(centerOf(state.ce)?.name)}</b></span>`);
   return parts.length ? `<div class="chosen">${parts.join("")}<button class="link" type="button" data-back="1">Start forfra</button></div>` : "";
 }
+const slug = n => String(n||"").toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"oe").replace(/å/g,"aa").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const coKey = c => c.cabKey ? c.cabKey : slug(c.name);
+let urlReady = false;
+function urlFor(){
+  const q = new URLSearchParams(location.search); ["selskab","center","service"].forEach(k => q.delete(k));
+  const co = state.co && compOf(state.co), ce = state.ce && centerOf(state.ce), se = state.se && data.services.find(s => s.id === state.se);
+  if(co) q.set("selskab", coKey(co)); if(ce && state.step >= 3) q.set("center", slug(ce.name)); if(se && state.step >= 4) q.set("service", slug(se.name));
+  const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "");
+}
+function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search){ try{ history.pushState(null, "", u); }catch(e){} } }
+function applyUrl(){
+  const q = new URLSearchParams(location.search), k = (q.get("selskab")||"").toLowerCase();
+  const co = k && data.companies.find(c => coKey(c).toLowerCase() === k && servicesFor(c.id).length);
+  if(!co){ state = {step:1}; return; }
+  const ids = [...new Set(servicesFor(co.id).map(s => s.center))];
+  const ce = data.centers.find(c => ids.includes(c.id) && slug(c.name) === q.get("center")) || (ids.length === 1 ? centerOf(ids[0]) : null);
+  if(!ce){ state = {step:2, co:co.id}; return; }
+  const se = servicesFor(co.id, ce.id).find(s => slug(s.name) === q.get("service"));
+  state = se ? {step:4, co:co.id, ce:ce.id, se:se.id} : {step:3, co:co.id, ce:ce.id};
+}
+window.addEventListener("popstate", () => { applyUrl(); render(); });
 function render(){
+  queueMicrotask(syncUrl);
   if(state.co && !compOf(state.co)) state = {step:1};
   if(state.ce && !centerOf(state.ce)) state = {step:state.co?2:1, co:state.co};
   let html = "";
@@ -337,10 +359,11 @@ document.getElementById("save").addEventListener("click", async () => {
 
 async function loadFile(){
   try{ const r = await fetch(FILE + "?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) return; const d = await r.json(), n = normalize(d); if(!n) return;
-    fileUpdated = Date.parse(d.updated) || 0; if(!localSavedAt || fileUpdated >= localSavedAt){ data = n; render(); } }catch(e){}
+    fileUpdated = Date.parse(d.updated) || 0; if(!localSavedAt || fileUpdated >= localSavedAt){ data = n; applyUrl(); render(); } }catch(e){}
 }
+applyUrl();
 render();
-loadFile();
+loadFile().finally(() => { urlReady = true; syncUrl(); });
 }
 </script>
 </body>
