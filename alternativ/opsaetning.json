@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T14:08:22.423Z",
+  "updated": "2026-12-04T14:10:14.417Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -68,10 +68,13 @@
       "name": "Afhentning",
       "desc": "",
       "duration": "",
-      "places": [],
-      "companies": [
-        "mx8zuxrchpxfq"
-      ]
+      "places": [
+        {
+          "center": "mx8zvgv2fg69j",
+          "rid": "09095af0-e8f0-4d31-a9f2-cf222b812ec9"
+        }
+      ],
+      "companies": []
     },
     {
       "id": "mx91h93dzsxrb",
