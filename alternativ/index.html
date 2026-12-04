@@ -176,9 +176,10 @@ let state = {step:1};
 const app = document.getElementById("app");
 const compOf = id => data.companies.find(c => c.id === id);
 const centerOf = id => data.centers.find(c => c.id === id);
-const servicesFor = coId => data.services.filter(s => (!s.companies.length || s.companies.includes(coId)) && s.places.some(p => centerOf(p.center)));
+const live = p => centerOf(p.center) && okContainer(p.rid);
+const servicesFor = coId => data.services.filter(s => (!s.companies.length || s.companies.includes(coId)) && s.places.some(live));
 const svcOf = id => data.services.find(s => s.id === id);
-const placesOf = se => (se ? se.places : []).filter(p => centerOf(p.center));
+const placesOf = se => (se ? se.places : []).filter(live);
 const placeOf = () => placesOf(svcOf(state.se)).find(p => p.center === state.ce);
 const pinIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 22s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 15.8 12 22 12 22z" fill="none" stroke="var(--petrol2)" stroke-width="2.2"/><circle cx="12" cy="10.5" r="2.6" fill="var(--accent)"/></svg>';
 const toolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="var(--petrol2)" stroke-width="2.2"/><path d="M8 12l3 3 5-6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -266,7 +267,7 @@ const flash = t => { toast.textContent = t; clearTimeout(flash.t); flash.t = set
 const LABEL = {companies:["leasingselskab","Nyt leasingselskab"], centers:["modtagecenter","Nyt modtagecenter"], services:["service","Ny service"]};
 
 function itemLabel(kind, o){
-  if(kind === "services"){ const pl = o.places.filter(p => draft.centers.some(c => c.id === p.center)); const bad = pl.some(p => !okContainer(p.rid)) || !pl.length; return `<span>${esc(o.name||"(uden navn)")}<br><small>${pl.length} modtagecent${pl.length===1?"er":"re"}</small></span>${bad?`<small class="warn">mangler RID</small>`:""}`; }
+  if(kind === "services"){ const pl = o.places.filter(p => draft.centers.some(c => c.id === p.center)), on = pl.filter(p => okContainer(p.rid)).length; return `<span>${esc(o.name||"(uden navn)")}<br><small>${on ? `synlig på ${on} modtagecent${on===1?"er":"re"}` : "ikke synlig endnu"}</small></span>${pl.length > on ? `<small class="warn">${pl.length-on} uden RID</small>` : ""}`; }
   if(kind === "centers") return `<span>${esc(o.name||"(uden navn)")}<br><small>${esc(o.city)}</small></span>`;
   return `<span>${esc(o.name||"(uden navn)")}</span>`;
 }
@@ -288,12 +289,12 @@ function renderCfg(){
       + `<div class="acts"><button class="btn sm" type="button" id="importCo">Hent fra nuværende forløb</button><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
-      + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
+      + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem. En service vises først for kunderne på centret, når der er noteret en RID-nøgle.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
       + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length} services tilbydes på dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
   } else {
     h = f("Navn","name") + `<div class="row"><label for="f_desc">Beskrivelse</label><textarea id="f_desc" data-k="desc">${esc(o.desc)}</textarea></div>`
       + f("Varighed (min.)","duration",'inputmode="numeric" placeholder="fx 40"')
-      + `<div class="row"><span class="rl">Modtagecentre</span><div>${draft.centers.length ? `<div class="places">${draft.centers.map(c=>{ const p = o.places.find(x=>x.center===c.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-pc="${esc(c.id)}"${p?" checked":""}>${esc(c.name||"(uden navn)")}</label>${p?`<div class="pf"><label>RID-nøgle<input data-prid="${esc(c.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de modtagecentre, der tilbyder servicen, og indsæt depotets RID-nøgle for hvert center. Resten af bookinglinket bygges automatisk.</p>` : `<p class="hint">Opret modtagecentre først.</p>`}</div></div>`
+      + `<div class="row"><span class="rl">Modtagecentre</span><div>${draft.centers.length ? `<div class="places">${draft.centers.map(c=>{ const p = o.places.find(x=>x.center===c.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-pc="${esc(c.id)}"${p?" checked":""}>${esc(c.name||"(uden navn)")}</label>${p?`<div class="pf"><label>RID-nøgle<input data-prid="${esc(c.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de modtagecentre, der tilbyder servicen, og indsæt depotets RID-nøgle for hvert center. Servicen vises først for kunderne på et center, når der er noteret en RID-nøgle. Resten af bookinglinket bygges automatisk.</p>` : `<p class="hint">Opret modtagecentre først.</p>`}</div></div>`
       + `<div class="row"><span class="rl">Leasingselskaber</span><div><div class="chips">${draft.companies.map(c=>`<label><input type="checkbox" data-sc="${esc(c.id)}"${!o.companies.length||o.companies.includes(c.id)?" checked":""}>${esc(c.name||"(uden navn)")}</label>`).join("") || '<span class="hint">Opret leasingselskaber først.</span>'}</div><p class="hint">Fjern fluebenet ved de selskaber, der ikke skal kunne vælge denne service.</p></div></div>`
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet service</button></div>`;
   }
@@ -379,8 +380,7 @@ let saving = false;
 document.getElementById("save").addEventListener("click", async () => {
   if(saving) return;
   draft.services.forEach(sv => { sv.places = sv.places.filter(p => draft.centers.some(c => c.id === p.center)); });
-  const noC = draft.services.find(sv => !sv.places.length); if(noC){ tab = "services"; sel.services = noC.id; renderCfg(); flash(`Servicen "${noC.name}" skal tilbydes på mindst ét modtagecenter`); return; }
-  const bad = draft.services.find(sv => sv.places.some(p => !okContainer(p.rid))); if(bad){ const p = bad.places.find(p => !okContainer(p.rid)), c = draft.centers.find(c => c.id === p.center); tab = "services"; sel.services = bad.id; renderCfg(); flash(`"${bad.name}" mangler en gyldig RID-nøgle for ${c?.name||"et modtagecenter"}`); return; }
+  const bad = draft.services.find(sv => sv.places.some(p => p.rid && !okContainer(p.rid))); if(bad){ const p = bad.places.find(p => p.rid && !okContainer(p.rid)), c = draft.centers.find(c => c.id === p.center); tab = "services"; sel.services = bad.id; renderCfg(); flash(`RID-nøglen for "${bad.name}" på ${c?.name||"et modtagecenter"} ser forkert ud – ret den eller slet den`); return; }
   data = clone(draft); const ok = store(); state = {step:1}; render();
   if(!gh.token){ if(ok){ dlg.close(); return; } flash("Kunne ikke gemme – prøv mindre logoer"); return; }
   const btn = document.getElementById("save"); saving = true; btn.disabled = true; btn.textContent = "Udgiver …";
