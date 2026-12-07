@@ -203,6 +203,16 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .cclist li:hover,.cclist li:focus{background:var(--soft);outline:none}
 .cclist li[aria-selected=true]{font-weight:700}.cclist li[aria-selected=true] .cd{color:var(--accent)}
 /* kasko */
+.ksel{position:relative}
+.ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
+.ksel select:invalid,.ksel select option[value=""]{color:var(--mute);font-weight:500}
+.ksel select:hover{border-color:var(--petrol2)}
+.ksel select:focus{outline:none;border-color:var(--petrol2);box-shadow:0 0 0 4px light-dark(rgba(15,76,92,.12),rgba(124,196,212,.18))}
+.ksel .caret{position:absolute;right:16px;top:21px;width:12px;height:8px;fill:none;stroke:var(--petrol2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ksel .tick{position:absolute;right:38px;top:13px;width:24px;height:24px;border-radius:50%;background:#1d7a4a;display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.ksel .tick svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ksel.ok .tick{transform:scale(1)}
+.ksel.bad select{border-color:#b42318}
 .kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kopt{position:relative;cursor:pointer}
 .kopt input{position:absolute;opacity:0;pointer-events:none}
@@ -664,7 +674,7 @@ function render(){
       <ul class="cclist" id="ccList" role="listbox" aria-label="${L.cc}" hidden>${CCS.map(c => `<li role="option" tabindex="-1" data-cc="${c[0]}" aria-selected="${c[0]===cc[0]}">${flagSvg(c[2])}<span class="cn">${esc(regionName(c[0]))}</span><span class="cd">${c[1]}</span></li>`).join("")}</ul>
       <small class="ferr" data-err="phone"></small></div>`;
     const plate = `<div class="platewrap" data-box="plate"><label class="plate${pv && ok("plate") ? " ok" : ""}" for="i_plate"><span class="eu" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#ffcc00">${Array.from({length:12},(_,n)=>{const a=n*Math.PI/6;return `<circle cx="${(10+6*Math.cos(a)).toFixed(2)}" cy="${(10+6*Math.sin(a)).toFixed(2)}" r="1.05"/>`}).join("")}</g></svg><b>${({da:"DK",sv:"S",no:"N",fi:"FIN",en:"DK"})[lang]}</b></span><input id="i_plate" data-i="plate" value="${esc(pv)}" placeholder="AB 12 345" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${L.l.plate}" required></label><small class="ferr" data-err="plate"></small></div>`;
-    const kasko = `<div class="kopts" role="radiogroup" aria-label="${L.l.kasko}" data-box="kasko">${KASKO.map(k => { const [h, d] = L.kasko[k]; return `<label class="kopt"><input type="radio" name="kasko" data-i="kasko" value="${k}"${info.kasko===k?" checked":""}><span class="kbox"><span class="kradio" aria-hidden="true"></span><span class="ktxt"><b>${h}</b>${d?`<span>${d}</span>`:""}</span></span></label>`; }).join("")}<small class="ferr" data-err="kasko"></small></div>`;
+    const kasko = `<div class="ksel${info.kasko && ok("kasko") ? " ok" : ""}" data-box="kasko"><select id="i_kasko" data-i="kasko" aria-label="${L.l.kasko}" required><option value=""${info.kasko?"":" selected"} disabled>${L.err.pick} …</option>${KASKO.map(k => { const [h, d] = L.kasko[k]; return `<option value="${k}"${info.kasko===k?" selected":""}>${h}${d?` – ${d}`:""}</option>`; }).join("")}</select><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>${TICK}<small class="ferr" data-err="kasko"></small></div>`;
     html = `${chosenBar()}<div class="ohead"><h2>${L.q2}</h2><p class="sub">${L.q2sub}</p></div>
       <form id="infoForm" class="oform" novalidate>
         ${sec("you", L.secYou, L.secYouSub, ["first","last","email","phone"], `<div class="ogrid">${ff("first")}${ff("last")}${ff("email")}${phone}</div>`)}
@@ -702,7 +712,7 @@ try{ if(localStorage.getItem("booking-alt-showurl")) setUrlVisible(true); }catch
 const saveInfo = () => { try{ sessionStorage.setItem("booking-alt-info", JSON.stringify(info)); }catch(e){} };
 function markField(k){
   const box = app.querySelector(`[data-box="${k}"]`); if(!box) return; const er = infoErrKey(k, info[k]), v = String(info[k]||"").trim();
-  const okEl = k === "plate" ? box.querySelector(".plate") : box; if(k !== "kasko") okEl.classList.toggle("ok", !!v && !er);
+  const okEl = k === "plate" ? box.querySelector(".plate") : box; okEl.classList.toggle("ok", !!v && !er);
   if(box.classList.contains("bad")){ box.classList.toggle("bad", !!er); const sm = box.querySelector(".ferr"); if(sm) sm.textContent = infoErr(k, info[k]); }
   for(const c of app.querySelectorAll("[data-cnt]")){ const ks = c.dataset.cnt.split(","); c.textContent = `${ks.filter(x => !infoErrKey(x, info[x])).length}/${ks.length}`; c.classList.toggle("full", ks.every(x => !infoErrKey(x, info[x]))); }
 }
@@ -713,7 +723,7 @@ app.addEventListener("change", e => { const k = e.target.dataset.i; if(k){ info[
 app.addEventListener("submit", e => {
   if(e.target.id !== "infoForm") return; e.preventDefault(); let first = null;
   for(const f of INFO_FIELDS){ const er = infoErr(f.k, info[f.k]), box = app.querySelector(`[data-box="${f.k}"]`); if(!box) continue;
-    box.classList.toggle("bad", !!er); const sm = box.querySelector(".ferr"); if(sm) sm.textContent = er; if(er && !first) first = box.querySelector("input"); }
+    box.classList.toggle("bad", !!er); const sm = box.querySelector(".ferr"); if(sm) sm.textContent = er; if(er && !first) first = box.querySelector("input,select"); }
   if(first){ first.focus(); return; }
   state = {step:3, co:state.co}; render(); app.scrollIntoView({block:"start", behavior:"smooth"});
 });
