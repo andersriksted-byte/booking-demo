@@ -112,6 +112,14 @@ dialog::backdrop{background:rgba(8,25,30,.55)}
 .work{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
 .items{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto}
 .item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.irow{display:flex;align-items:stretch;gap:4px;border-radius:10px}
+.irow.over .item{border-color:var(--accent);border-style:dashed}.irow.drag{opacity:.45}
+.irow .grip{cursor:grab;color:var(--mute);font-size:12px;letter-spacing:-2px;display:grid;place-items:center;width:14px;flex:none}
+.irow .item{flex:1;min-width:0}
+.mv{display:flex;flex-direction:column;gap:2px;flex:none}
+.mv button{all:unset;cursor:pointer;width:26px;flex:1;min-height:18px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-size:12px;color:var(--ink)}
+.mv button:hover{border-color:var(--petrol2);background:var(--soft)}.mv button:disabled{opacity:.3;cursor:default}
+.mv button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .item small{color:var(--mute);font-weight:500}
 .item[aria-current=true]{border-color:var(--petrol2);background:var(--soft)}
 .item .warn{color:#b54708}
@@ -378,7 +386,7 @@ function renderCfg(){
   for(const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", b.dataset.tab === tab);
   const list = draft[tab];
   if(!list.find(o => o.id === sel[tab])) sel[tab] = list[0]?.id || null;
-  itemsEl.innerHTML = list.map(o => `<button class="item" type="button" data-id="${esc(o.id)}" aria-current="${o.id===sel[tab]}">${itemLabel(tab,o)}</button>`).join("") || `<p class="hint">Ingen endnu.</p>`;
+  itemsEl.innerHTML = list.map((o,i) => `<div class="irow" draggable="true" data-idx="${i}"><span class="grip" aria-hidden="true">⋮⋮</span><button class="item" type="button" data-id="${esc(o.id)}" aria-current="${o.id===sel[tab]}">${itemLabel(tab,o)}</button><span class="mv"><button type="button" data-mv="-1" data-idx="${i}" aria-label="Flyt ${esc(o.name)} op"${i===0?" disabled":""}>↑</button><button type="button" data-mv="1" data-idx="${i}" aria-label="Flyt ${esc(o.name)} ned"${i===list.length-1?" disabled":""}>↓</button></span></div>`).join("") || `<p class="hint">Ingen endnu.</p>`;
   document.getElementById("add").textContent = "+ Tilføj " + LABEL[tab][0];
   const o = list.find(x => x.id === sel[tab]);
   if(!o){ ed.innerHTML = `<p class="hint">Tryk <b>+ Tilføj ${LABEL[tab][0]}</b> for at oprette det første.</p>${tab==="companies"?`<button class="btn sm" type="button" id="importCo" style="margin-top:10px">Hent leasingselskaber fra nuværende forløb</button>`:""}`; return; }
@@ -401,7 +409,16 @@ function renderCfg(){
   ed.innerHTML = h;
 }
 function current(){ return draft[tab].find(x => x.id === sel[tab]); }
-itemsEl.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(b){ sel[tab] = b.dataset.id; renderCfg(); } });
+itemsEl.addEventListener("click", e => {
+  const m = e.target.closest("[data-mv]");
+  if(m){ const from = +m.dataset.idx, to = from + +m.dataset.mv; moveItem(from, to); itemsEl.querySelector(`[data-mv="${m.dataset.mv}"][data-idx="${to}"]:not([disabled])`)?.focus(); return; }
+  const b = e.target.closest("[data-id]"); if(b){ sel[tab] = b.dataset.id; renderCfg(); } });
+function moveItem(from, to){ const list = draft[tab]; if(to < 0 || to >= list.length || from === to) return; const [it] = list.splice(from, 1); list.splice(to, 0, it); renderCfg(); flash("Rækkefølgen er ændret – tryk Gem og luk for at gemme"); }
+let dragFrom = null;
+itemsEl.addEventListener("dragstart", e => { const r = e.target.closest?.(".irow"); if(!r) return; dragFrom = +r.dataset.idx; r.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", r.dataset.idx); }catch(err){} });
+itemsEl.addEventListener("dragover", e => { const r = e.target.closest?.(".irow"); if(!r || dragFrom === null) return; e.preventDefault(); itemsEl.querySelectorAll(".irow.over").forEach(x=>x.classList.remove("over")); r.classList.add("over"); });
+itemsEl.addEventListener("drop", e => { const r = e.target.closest?.(".irow"); if(!r || dragFrom === null) return; e.preventDefault(); const f = dragFrom; dragFrom = null; moveItem(f, +r.dataset.idx); });
+itemsEl.addEventListener("dragend", () => { dragFrom = null; itemsEl.querySelectorAll(".irow").forEach(x=>x.classList.remove("over","drag")); });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b){ tab = b.dataset.tab; renderCfg(); } });
 document.getElementById("add").addEventListener("click", () => {
   const o = tab==="companies" ? {id:uid(), name:LABEL.companies[1]} : tab==="centers" ? {id:uid(), name:LABEL.centers[1], address:"", zip:"", city:"", phone:""}
