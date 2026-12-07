@@ -222,6 +222,7 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .card.svc:hover,.card.svc:focus-visible{border-color:var(--c1);box-shadow:0 14px 30px color-mix(in srgb,var(--c1) 22%,transparent)}
 .card.svc:hover .arrow,.card.svc:focus-visible .arrow{background:var(--c1);color:#fff}
 .card.svc h3{color:var(--ink)}
+.linktest{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px}.linktest summary{cursor:pointer;font-weight:600;font-size:14px}.linktest code{font-size:12px;color:var(--mute)}
 /* kasko */
 .ksel{position:relative}
 .ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
@@ -419,6 +420,10 @@ input.bad{border-color:#b42318}
   </div>
   <div class="db">
     <div class="ghbox" id="ghInfo"></div>
+    <details class="linktest"><summary>Fejlsøgning: felter i bookinglinket</summary>
+      <p class="hint">Fjern fluebenet ved et felt for at sende bookinglinket uden det. Gælder kun i denne browser og er kun til test – kunderne påvirkes ikke.</p>
+      <div class="chips" id="linkOff"></div>
+    </details>
     <div class="work"><div><div class="items" id="items"></div><button class="btn sm" type="button" id="add" style="margin-top:10px;width:100%"></button></div><div class="editor" id="editor"></div></div>
   </div>
   <div class="df"><span class="toast" id="toast" role="status"></span><button class="btn pri" type="button" id="save">Gem og luk</button></div>
@@ -569,9 +574,11 @@ function infoParams(){
   if(!infoOk()) return "";
   const enc = encodeURIComponent, t = k => String(info[k]||"").trim(), phone = fullPhone();
   const parts = [["cn", `${t("first")} ${t("last")}`], ["ce", t("email")], ["custm", phone], ["ct", phone], ["cz", t("zip")], ["cc", t("city")], ["c", `Skal der anmeldes skader til kaskoforsikring: ${KASKO_DA[t("kasko")]}`]];
-  return parts.map(([k,v]) => `&${k}=${enc(v)}`).join("");
+  return parts.filter(([k]) => !linkOff().includes(k)).map(([k,v]) => `&${k}=${enc(v)}`).join("");
 }
-const bookingLink = (co, pl) => co && co.cabKey && pl && okContainer(pl.rid) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(pl.rid.trim())}${infoParams()}` : "";
+const LINK_PARAMS = [["rid","RID-nøgle (depot)"],["cn","Navn"],["ce","E-mail"],["custm","Mobilnummer"],["ct","Telefonnummer"],["cz","Postnummer"],["cc","By"],["c","Kommentar (kasko)"]];
+function linkOff(){ try{ return JSON.parse(localStorage.getItem("booking-alt-linkoff")||"[]"); }catch(e){ return []; } }
+const bookingLink = (co, pl) => { if(!(co && co.cabKey && pl && okContainer(pl.rid))) return ""; const q = (linkOff().includes("rid") ? "" : `&rid=${encodeURIComponent(pl.rid.trim())}`) + infoParams(); return `${CAB}${encodeURIComponent(co.cabKey)}/tb${q ? "?" + q.slice(1) : ""}`; };
 
 function normalize(d){
   if(!d || typeof d !== "object") return null;
@@ -887,7 +894,9 @@ async function ghPublish(when){
 }
 function showNotice(t){ let n = document.getElementById("pubNote"); if(!n){ n = document.createElement("div"); n.id = "pubNote"; n.className = "pubnote"; n.setAttribute("role","status"); document.body.appendChild(n); } n.textContent = t; n.classList.add("show"); clearTimeout(showNotice.t); showNotice.t = setTimeout(()=>n.classList.remove("show"), 5000); }
 
-document.getElementById("openCfg").addEventListener("click", () => { draft = clone(data); renderCfg(); ghInfo(); try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } });
+function renderLinkOff(){ const off = linkOff(); document.getElementById("linkOff").innerHTML = LINK_PARAMS.map(([k,l]) => `<label><input type="checkbox" data-lp="${k}"${off.includes(k)?"":" checked"}>${l} <code>${k}</code></label>`).join(""); }
+document.getElementById("linkOff").addEventListener("change", e => { const k = e.target.dataset.lp; if(!k) return; let off = linkOff().filter(x => x !== k); if(!e.target.checked) off.push(k); try{ localStorage.setItem("booking-alt-linkoff", JSON.stringify(off)); }catch(err){} flash(e.target.checked ? `${k} sendes med igen` : `${k} sendes ikke med (kun i denne browser)`); render(); });
+document.getElementById("openCfg").addEventListener("click", () => { renderLinkOff(); draft = clone(data); renderCfg(); ghInfo(); try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } });
 document.getElementById("closeCfg").addEventListener("click", () => dlg.close());
 let saving = false;
 document.getElementById("save").addEventListener("click", async () => {
