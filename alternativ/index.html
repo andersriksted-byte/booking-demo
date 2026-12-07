@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<title>Alternativt bookingforløb</title>
+<title>Autorola – Book aflevering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -459,7 +459,7 @@ const LANGS = ["da","sv","no","fi","en"];
 const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
- da:{finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
+ da:{title:"Autorola – Book aflevering", finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
   steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt","Færdig"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
@@ -474,7 +474,7 @@ const AT = {
   q5:"Din booking", q5sub:"Tjek oplysningerne. Næste trin er at vælge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
- sv:{finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
+ sv:{title:"Autorola – Boka återlämning", finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
   steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid","Klart"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
@@ -489,7 +489,7 @@ const AT = {
   q5:"Din bokning", q5sub:"Kontrollera uppgifterna. Nästa steg är att välja tid.", cust:"Kund", car:"Bil", ins:"Vagnskador", phoneL:"Telefon",
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
- no:{finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
+ no:{title:"Autorola – Bestill innlevering", finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
   steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt","Ferdig"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
@@ -504,7 +504,7 @@ const AT = {
   q5:"Din bestilling", q5sub:"Sjekk opplysningene. Neste steg er å velge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
- fi:{finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
+ fi:{title:"Autorola – Varaa palautus", finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
   steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika","Valmis"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
@@ -519,7 +519,7 @@ const AT = {
   q5:"Varauksesi", q5sub:"Tarkista tiedot. Seuraavaksi valitset ajan.", cust:"Asiakas", car:"Auto", ins:"Kaskovahingot", phoneL:"Puhelin",
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
- en:{finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
+ en:{title:"Autorola – Book a return", finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
   steps:["Leasing company","Your details","Service","Drop-off centre","Time","Done"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
@@ -553,7 +553,7 @@ const flagSvg = f => `<svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[f]}</s
 const regionName = r => { try{ return new Intl.DisplayNames([lang==="no"?"nb":lang], {type:"region"}).of(r); }catch(e){ return r; } };
 const curCC = () => CCS.find(c => c[0] === info.cc) || CCS.find(c => c[2] === lang) || CCS[0];
 function applyStatic(){
-  document.documentElement.lang = lang === "no" ? "nb" : lang;
+  document.documentElement.lang = lang === "no" ? "nb" : lang; document.title = T().title;
   for(const el of document.querySelectorAll("[data-t]")) el.textContent = T()[el.dataset.t];
   for(const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", b.dataset.l === lang);
   const tu = document.getElementById("toggleUrl"); if(tu) tu.textContent = document.getElementById("urlWrap").hidden ? T().showUrl : T().hideUrl;
