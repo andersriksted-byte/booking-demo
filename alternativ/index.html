@@ -599,12 +599,14 @@ document.getElementById("langs").addEventListener("click", e => { const b = e.ta
 let info = {};
 try{ info = JSON.parse(sessionStorage.getItem("booking-alt-info")||"{}") || {}; }catch(e){}
 if(info.kasko && !["k1","k2","k3","k4","k5"].includes(info.kasko)) info.kasko = info.kasko === "Nej" ? "k1" : "";
-const INFO_FIELDS = [
+const CAR_FIELDS = [{k:"plate", auto:"off", max:20}, {k:"km", mode:"numeric"}, {k:"make"}, {k:"model"}];
+const BASE_FIELDS = [
   {k:"first", auto:"given-name"}, {k:"last", auto:"family-name"},
   {k:"email", type:"email", auto:"email"}, {k:"phone", type:"tel", auto:"tel-national"},
   {k:"zip", auto:"postal-code", mode:"numeric", max:10}, {k:"city", auto:"address-level2"},
   {k:"kasko"}
 ];
+const infoFields = () => typeof isDemo === "function" && isDemo() ? [...BASE_FIELDS, ...CAR_FIELDS] : BASE_FIELDS;
 const infoErrKey = (k, v) => { v = String(v||"").trim();
   if(k==="kasko") return ["k1","k2","k3","k4","k5"].includes(v) ? "" : "pick";
   if(!v) return "req";
@@ -612,7 +614,7 @@ const infoErrKey = (k, v) => { v = String(v||"").trim();
   if(k==="phone" && v.replace(/[^\d]/g,"").length < 6) return "phone";
   if(k==="km" && !/^\d+$/.test(v.replace(/[.\s]/g,""))) return "num"; return ""; };
 const infoErr = (k, v) => { const e = infoErrKey(k, v); return e ? (typeof AT !== "undefined" ? AT[lang].err[e] : e) : ""; };
-const infoOk = () => INFO_FIELDS.every(f => !infoErrKey(f.k, info[f.k]));
+const infoOk = () => infoFields().every(f => !infoErrKey(f.k, info[f.k]));
 const fullPhone = () => { const p = String(info.phone||"").trim(); if(p.startsWith("+")) return p.replace(/\s+/g," "); const c = (CCS.find(x => x[0] === info.cc) || CCS.find(x => x[2] === lang) || CCS[0]); const n = p.replace(/^0+/,""); return c[0] === "DK" ? n.replace(/\s+/g,"") : `${c[1]} ${n}`; };
 function infoParams(){
   if(!infoOk()) return "";
@@ -752,7 +754,7 @@ function render(){
       : `<div class="empty">${L.empty}</div>`);
   } else if(state.step === 2){
     const ok = k => !infoErrKey(k, info[k]);
-    const ff = (k, extra="") => { const f = INFO_FIELDS.find(x => x.k === k), v = info[k] ?? "", id = "i_" + k;
+    const ff = (k, extra="") => { const f = [...BASE_FIELDS, ...CAR_FIELDS].find(x => x.k === k), v = info[k] ?? "", id = "i_" + k;
       return `<div class="ff${v && ok(k) ? " ok" : ""}${extra}" data-box="${k}"><input id="${id}" data-i="${k}" value="${esc(v)}" type="${f.type||"text"}" placeholder=" "${f.auto?` autocomplete="${f.auto}"`:""}${f.mode?` inputmode="${f.mode}"`:""}${f.max?` maxlength="${f.max}"`:""} required><label for="${id}">${L.l[k]}</label>${TICK}<small class="ferr" data-err="${k}"></small></div>`; };
     const cnt = ks => `<span class="osec-count${ks.every(ok)?" full":""}" data-cnt="${ks.join(",")}">${ks.filter(ok).length}/${ks.length}</span>`;
     const sec = (ico, title, sub, ks, body) => `<section class="osec"><header><span class="osec-ico"><svg viewBox="0 0 24 24">${SECICO[ico]}</svg></span><div><h3>${title}</h3><p>${sub}</p></div>${cnt(ks)}</header>${body}</section>`;
@@ -767,6 +769,7 @@ function render(){
     html = `${chosenBar()}<div class="ohead"><h2>${L.q2}</h2><p class="sub">${L.q2sub}</p></div>
       <form id="infoForm" class="oform" novalidate>
         ${sec("you", L.secYou, L.secYouSub, ["first","last","email","phone","zip","city"], `<div class="ogrid">${ff("first")}${ff("last")}${ff("email")}${phone}${ff("zip")}${ff("city")}</div>`)}
+        ${isDemo() ? sec("car", L.secCar, L.secCarSub, ["plate","km","make","model"], `${plate}<div class="ogrid">${ff("km"," suffix")}${ff("make")}${ff("model")}</div>`) : ""}
         ${sec("ins", L.secIns, L.l.kasko, ["kasko"], kasko)}
         <div class="osubmit"><button class="btn pri big" type="submit">${L.cont} <span aria-hidden="true">→</span></button><span class="hint"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg> ${L.privacy}</span></div>
       </form>`;
@@ -797,7 +800,7 @@ function render(){
   } else if(state.step === 6){
     const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce);
     html = `<div class="done"><span class="dico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${L.doneTitle}</h2><p class="sub">${L.doneText}</p>
-      <p class="dsum">${[co?.name, se?.name, ce?.name].filter(Boolean).map(esc).join(" · ")}${state.slot && state.day ? `<br>${esc(fmtDay(new Date(state.day + "T00:00"),{weekday:"long", day:"numeric", month:"long"}))} ${L.at} ${esc(state.slot)}` : ""}</p>${isDemo() ? `<p class="hint">${L.demoDone}</p>` : ""}
+      <p class="dsum">${[co?.name, se?.name, ce?.name].filter(Boolean).map(esc).join(" · ")}${isDemo() && info.plate ? `<br>${esc(String(info.plate).toUpperCase())} · ${esc(info.make||"")} ${esc(info.model||"")} · ${esc(info.km||"")} km` : ""}${state.slot && state.day ? `<br>${esc(fmtDay(new Date(state.day + "T00:00"),{weekday:"long", day:"numeric", month:"long"}))} ${L.at} ${esc(state.slot)}` : ""}</p>${isDemo() ? `<p class="hint">${L.demoDone}</p>` : ""}
       <button class="btn pri big" type="button" data-back="1">${L.newBooking} <span aria-hidden="true">→</span></button></div>`;
   } else {
     const co = compOf(state.co), link = bookingLink(co, placeOf());
@@ -829,7 +832,7 @@ app.addEventListener("input", e => { const k = e.target.dataset.i; if(!k) return
 app.addEventListener("change", e => { const k = e.target.dataset.i; if(k){ info[k] = e.target.value; saveInfo(); markField(k); } });
 app.addEventListener("submit", e => {
   if(e.target.id !== "infoForm") return; e.preventDefault(); let first = null;
-  for(const f of INFO_FIELDS){ const er = infoErr(f.k, info[f.k]), box = app.querySelector(`[data-box="${f.k}"]`); if(!box) continue;
+  for(const f of infoFields()){ const er = infoErr(f.k, info[f.k]), box = app.querySelector(`[data-box="${f.k}"]`); if(!box) continue;
     box.classList.toggle("bad", !!er); const sm = box.querySelector(".ferr"); if(sm) sm.textContent = er; if(er && !first) first = box.querySelector("input,select"); }
   if(first){ first.focus(); return; }
   state = {step:3, co:state.co}; render(); toTop();
