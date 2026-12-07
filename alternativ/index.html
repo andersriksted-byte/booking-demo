@@ -537,8 +537,7 @@ if(info.kasko && !["k1","k2","k3","k4","k5"].includes(info.kasko)) info.kasko = 
 const INFO_FIELDS = [
   {k:"first", auto:"given-name"}, {k:"last", auto:"family-name"},
   {k:"email", type:"email", auto:"email"}, {k:"phone", type:"tel", auto:"tel-national"},
-  {k:"plate", auto:"off", max:20}, {k:"km", mode:"numeric"},
-  {k:"make"}, {k:"model"}, {k:"kasko"}
+  {k:"kasko"}
 ];
 const infoErrKey = (k, v) => { v = String(v||"").trim();
   if(k==="kasko") return ["k1","k2","k3","k4","k5"].includes(v) ? "" : "pick";
@@ -552,8 +551,7 @@ const fullPhone = () => { const p = String(info.phone||"").trim(); if(p.startsWi
 function infoParams(){
   if(!infoOk()) return "";
   const enc = encodeURIComponent, t = k => String(info[k]||"").trim(), phone = fullPhone();
-  const parts = [["rno", t("plate").toUpperCase().replace(/\s+/g,"")], ["cn", `${t("first")} ${t("last")}`], ["ce", t("email")], ["custm", phone], ["ct", phone],
-    ["mam", `${t("make")} ${t("model")}`], ["mil", t("km").replace(/[.\s]/g,"")], ["c", `Skal der anmeldes skader til kaskoforsikring: ${KASKO_DA[t("kasko")]}`]];
+  const parts = [["cn", `${t("first")} ${t("last")}`], ["ce", t("email")], ["custm", phone], ["ct", phone], ["c", `Skal der anmeldes skader til kaskoforsikring: ${KASKO_DA[t("kasko")]}`]];
   return parts.map(([k,v]) => `&${k}=${enc(v)}`).join("");
 }
 const bookingLink = (co, pl) => co && co.cabKey && pl && okContainer(pl.rid) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(pl.rid.trim())}${infoParams()}` : "";
@@ -684,7 +682,6 @@ function render(){
     html = `${chosenBar()}<div class="ohead"><h2>${L.q2}</h2><p class="sub">${L.q2sub}</p></div>
       <form id="infoForm" class="oform" novalidate>
         ${sec("you", L.secYou, L.secYouSub, ["first","last","email","phone"], `<div class="ogrid">${ff("first")}${ff("last")}${ff("email")}${phone}</div>`)}
-        ${sec("car", L.secCar, L.secCarSub, ["plate","km","make","model"], `${plate}<div class="ogrid">${ff("km"," suffix")}${ff("make")}${ff("model")}</div>`)}
         ${sec("ins", L.secIns, L.l.kasko, ["kasko"], kasko)}
         <div class="osubmit"><button class="btn pri big" type="submit">${L.cont} <span aria-hidden="true">→</span></button><span class="hint"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg> ${L.privacy}</span></div>
       </form>`;
@@ -703,7 +700,7 @@ function render(){
     if(state.step === 6) state.step = 5;
     const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce), pl = placeOf(), link = bookingLink(co, pl), kk = L.kasko[info.kasko] || ["",""];
     html = `${chosenBar()}<h2>${L.q5}</h2><p class="sub">${L.q5sub}</p>
-      <dl class="summary"><div><dt>${L.steps[0]}</dt><dd>${esc(co.name)}</dd></div><div><dt>${L.cust}</dt><dd>${esc(info.first)} ${esc(info.last)}<br><span style="font-weight:500">${esc(info.email)} · ${esc(fullPhone())}</span></dd></div><div><dt>${L.car}</dt><dd>${esc(String(info.plate||"").toUpperCase())} · ${esc(info.make)} ${esc(info.model)}<br><span style="font-weight:500">${esc(info.km)} km · ${L.ins}: ${esc(kk[0])}${kk[1]?` – ${esc(kk[1])}`:""}</span></dd></div><div><dt>${L.svc}</dt><dd>${esc(se.name)}${se.duration?` · ${fmt(L.dur,{n:esc(se.duration)})}`:""}</dd></div><div><dt>${L.steps[3]}</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div>${ce.phone?`<div><dt>${L.phoneL}</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
+      <dl class="summary"><div><dt>${L.steps[0]}</dt><dd>${esc(co.name)}</dd></div><div><dt>${L.cust}</dt><dd>${esc(info.first)} ${esc(info.last)}<br><span style="font-weight:500">${esc(info.email)} · ${esc(fullPhone())}</span></dd></div><div><dt>${L.ins}</dt><dd>${esc(kk[0])}${kk[1]?` – ${esc(kk[1])}`:""}</dd></div><div><dt>${L.svc}</dt><dd>${esc(se.name)}${se.duration?` · ${fmt(L.dur,{n:esc(se.duration)})}`:""}</dd></div><div><dt>${L.steps[3]}</dt><dd>${esc(ce.name)}${ce.address?`<br><span style="font-weight:500">${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}</span>`:""}</dd></div>${ce.phone?`<div><dt>${L.phoneL}</dt><dd>${esc(ce.phone)}</dd></div>`:""}</dl>
       ${link ? `<button class="btn pri big" type="button" data-book="1">${L.pick} <span aria-hidden="true">→</span></button><p class="hint" style="margin-top:10px">${L.pickHint}</p>`
         : `<div class="cab">${L.notReady}<br><span class="hint">${co.cabKey ? "Admin: der mangler en RID-nøgle for denne service på dette modtagecenter." : `Admin: der mangler en CAB-nøgle for ${esc(co.name)}.`}</span></div>`}`;
   }
