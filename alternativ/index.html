@@ -85,6 +85,7 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .fld label small{font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap}
 .fld input,.fld select{min-height:48px;background:light-dark(#f7f8fb,#0f2026);border-color:transparent}
 .fld input:focus,.fld select:focus{border-color:var(--petrol2);background:var(--card)}
+.fld input.upper{text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .fld.bad input,.fld.bad select{border-color:#b42318}.fld.bad small{color:#b42318;font-weight:700}
 .fld.wide .btn{justify-self:start;align-self:flex-start;min-width:180px}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
@@ -189,7 +190,7 @@ try{ info = JSON.parse(sessionStorage.getItem("booking-alt-info")||"{}") || {}; 
 const INFO_FIELDS = [
   {k:"first", l:"Fornavn", auto:"given-name"}, {k:"last", l:"Efternavn", auto:"family-name"},
   {k:"email", l:"E-mail", type:"email", auto:"email"}, {k:"phone", l:"Telefonnummer", type:"tel", auto:"tel"},
-  {k:"plate", l:"Din nummerplade", auto:"off", max:20}, {k:"km", l:"Forventet kilometerstand ved aflevering", mode:"numeric"},
+  {k:"plate", l:"Din nummerplade", auto:"off", max:20, upper:true}, {k:"km", l:"Forventet kilometerstand ved aflevering", mode:"numeric"},
   {k:"make", l:"Mærke"}, {k:"model", l:"Model"},
   {k:"kasko", l:"Skal der anmeldes skader til din kaskoforsikring?", select:["Ja","Nej"]}
 ];
@@ -303,7 +304,7 @@ function render(){
   } else if(state.step === 2){
     const fld = f => { const v = info[f.k] ?? "", id = "i_" + f.k;
       const input = f.select ? `<select id="${id}" data-i="${f.k}" required><option value="">Vælg</option>${f.select.map(o=>`<option${v===o?" selected":""}>${o}</option>`).join("")}</select>`
-        : `<input id="${id}" data-i="${f.k}" value="${esc(v)}" type="${f.type||"text"}"${f.auto?` autocomplete="${f.auto}"`:""}${f.mode?` inputmode="${f.mode}"`:""}${f.max?` maxlength="${f.max}"`:""} required>`;
+        : `<input id="${id}" data-i="${f.k}" value="${esc(v)}" type="${f.type||"text"}"${f.auto?` autocomplete="${f.auto}"`:""}${f.mode?` inputmode="${f.mode}"`:""}${f.max?` maxlength="${f.max}"`:""}${f.upper?` autocapitalize="characters" spellcheck="false" class="upper"`:""} required>`;
       return `<div class="fld${f.select?" wide":""}"><label for="${id}"><span>${f.l}</span><small data-err="${f.k}">Skal udfyldes</small></label>${input}</div>`; };
     html = `${chosenBar()}<h2>Dine oplysninger</h2><p class="sub">Oplysningerne sendes med bookingen, så du ikke skal skrive dem igen.</p>
       <form id="infoForm" class="form" novalidate>${INFO_FIELDS.map(fld).join("")}<div class="fld wide"><button class="btn pri" type="submit">Fortsæt →</button></div></form>`;
@@ -335,7 +336,9 @@ tu.addEventListener("click", () => setUrlVisible(uw.hidden));
 uw.addEventListener("click", async e => { const cp = e.target.closest("[data-copy]"); if(!cp) return; try{ await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = "Kopieret"; }catch(err){ cp.textContent = "Kunne ikke kopiere"; } setTimeout(()=>{ cp.textContent = "Kopiér"; }, 1800); });
 try{ if(localStorage.getItem("booking-alt-showurl")) setUrlVisible(true); }catch(e){}
 const saveInfo = () => { try{ sessionStorage.setItem("booking-alt-info", JSON.stringify(info)); }catch(e){} };
-app.addEventListener("input", e => { const k = e.target.dataset.i; if(!k) return; info[k] = e.target.value; saveInfo();
+app.addEventListener("input", e => { const k = e.target.dataset.i; if(!k) return;
+  if(k === "plate"){ const el = e.target, a = el.selectionStart, b = el.selectionEnd, up = el.value.toUpperCase(); if(up !== el.value){ el.value = up; try{ el.setSelectionRange(a, b); }catch(err){} } }
+  info[k] = e.target.value; saveInfo();
   const sm = app.querySelector(`[data-err="${k}"]`); if(sm && e.target.closest(".fld").classList.contains("bad")){ const er = infoErr(k, info[k]); sm.textContent = er || "Skal udfyldes"; e.target.closest(".fld").classList.toggle("bad", !!er); } });
 app.addEventListener("change", e => { const k = e.target.dataset.i; if(k){ info[k] = e.target.value; saveInfo(); } });
 app.addEventListener("submit", e => {
