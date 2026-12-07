@@ -225,11 +225,11 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .linktest{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px}.linktest summary{cursor:pointer;font-weight:600;font-size:14px}.linktest code{font-size:12px;color:var(--mute)}
 .finish{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,light-dark(#eaf7ef,#10301d),light-dark(#f4fbf6,#0f2620));border:1px solid light-dark(#cbead6,#1f4d33)}
 .finish .btn.big{background:linear-gradient(135deg,#1d7a4a,#22a35a);box-shadow:0 10px 24px rgba(29,122,74,.3)}
-.done{text-align:center;padding:30px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.donepg{text-align:center;padding:30px 10px 14px;display:flex;flex-direction:column;align-items:center}
 .dico{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#22a35a,#1d7a4a);box-shadow:0 0 0 10px rgba(34,163,90,.14),0 14px 30px rgba(29,122,74,.35);margin-bottom:18px;animation:pop2 .5s cubic-bezier(.3,1.6,.5,1)}
 .dico svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 @keyframes pop2{from{transform:scale(.4);opacity:0}}
-.done h2{font-size:clamp(22px,3vw,28px)}.done .sub{max-width:52ch}
+.donepg h2{font-size:clamp(22px,3vw,28px)}.donepg .sub{max-width:52ch}
 .dsum{font-weight:700;margin:0 0 18px;color:var(--petrol2)}
 @media(prefers-reduced-motion:reduce){.dico{animation:none}}
 /* demo */
@@ -799,7 +799,7 @@ function render(){
       <div class="tp-bar"><span class="tp-sel">${state.slot && selDate ? `${L.chosen}: <b>${esc(fmtDay(selDate,{weekday:"short", day:"numeric", month:"short"}))} ${L.at} ${state.slot}</b>` : `<span class="hint">${L.chooseTime}</span>`}</span><button type="button" class="btn pri big" data-demobook="1"${state.slot ? "" : " disabled"}>${L.confirm} <span aria-hidden="true">✓</span></button></div></div>`;
   } else if(state.step === 6){
     const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce);
-    html = `<div class="done"><span class="dico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${L.doneTitle}</h2><p class="sub">${L.doneText}</p>
+    html = `<div class="donepg"><span class="dico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${L.doneTitle}</h2><p class="sub">${L.doneText}</p>
       <p class="dsum">${[co?.name, se?.name, ce?.name].filter(Boolean).map(esc).join(" · ")}${isDemo() && info.plate ? `<br>${esc(String(info.plate).toUpperCase())} · ${esc(info.make||"")} ${esc(info.model||"")} · ${esc(info.km||"")} km` : ""}${state.slot && state.day ? `<br>${esc(fmtDay(new Date(state.day + "T00:00"),{weekday:"long", day:"numeric", month:"long"}))} ${L.at} ${esc(state.slot)}` : ""}</p>${isDemo() ? `<p class="hint">${L.demoDone}</p>` : ""}
       <button class="btn pri big" type="button" data-back="1">${L.newBooking} <span aria-hidden="true">→</span></button></div>`;
   } else {
