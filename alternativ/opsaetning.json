@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T13:36:02.130Z",
+  "updated": "2026-12-07T14:05:57.494Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -128,9 +128,9 @@
     {
       "id": "mx914pbw0kj6d",
       "name": "Autorola Langeskov",
-      "address": "",
-      "zip": "",
-      "city": "",
+      "address": "Industrivej 4",
+      "zip": "5550",
+      "city": "Langeskov",
       "phone": ""
     }
   ],
@@ -144,6 +144,10 @@
         {
           "center": "mx8zvgv2fg69j",
           "rid": "c48c85f5-1e6b-4346-bd63-3edce2bd6dc2"
+        },
+        {
+          "center": "mx914pbw0kj6d",
+          "rid": "4f99e50b-d2c4-4473-a4d5-d2d76c37b20a"
         }
       ],
       "companies": []
