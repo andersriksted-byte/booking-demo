@@ -274,6 +274,14 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .sumcard.hl{grid-column:1/-1;background:linear-gradient(120deg,light-dark(#eef6f7,#16323a),light-dark(#fff6f1,#2a1d18));border-color:light-dark(#cfe3e8,#24404a)}
 .sumcard dl{margin:0;display:grid;gap:3px}.sumcard dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;font-size:14px}.sumcard dt{color:var(--mute)}.sumcard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:600px){.sumgrid{grid-template-columns:minmax(0,1fr)}}
+.cwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.cwrap .list{grid-row:1;grid-column:1}.cmapbox{grid-column:2;position:sticky;top:12px}
+.cmap{height:420px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--soft);z-index:0}
+@media(max-width:760px){.cwrap{grid-template-columns:minmax(0,1fr)}.cmapbox{grid-column:1;grid-row:1;position:static}.cwrap .list{grid-row:2}.cmap{height:240px}}
+.cpin span{display:block;width:30px;height:40px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 39s13-12.4 13-23A13 13 0 0 0 2 16c0 10.6 13 23 13 23z' fill='%23ff6b3d' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='15' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E");filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.leaflet-popup-content{font:14px/1.45 Figtree,system-ui,sans-serif}.leaflet-popup-content .pf{color:#1d7a4a;font-weight:700}
+.popsel{all:unset;cursor:pointer;margin-top:6px;display:inline-block;background:#0f4c5c;color:#fff;font-weight:700;padding:5px 12px;border-radius:8px}
+.llrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}@media(max-width:600px){.llrow{grid-template-columns:1fr 1fr}}
 /* kasko */
 .ksel{position:relative}
 .ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
@@ -501,7 +509,7 @@ const LANGS = ["da","sv","no","fi","en"];
 const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
- da:{confirmStep:"Bekræft", sumTitle:"Tjek din booking", sumSub:"Se oplysningerne igennem, inden du booker endeligt.", sumHint:"Du kan gå tilbage og rette, hvis noget er forkert.", bookNow:"Book endeligt", cont2:"Fortsæt", week:"Uge", prevWeek:"Forrige uge", nextWeek:"Næste uge", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidigt flow (demo)", demoOff:"Afslut demo", demoBanner:"Demo af det fremtidige flow – tiderne er fiktive, og der bookes ikke noget.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Vælg dag", chooseTime:"Vælg tidspunkt", noTimes:"Ingen ledige tider denne dag.", confirm:"Bekræft booking", chosen:"Valgt", at:"kl.", closed:"Lukket", demoDone:"Du modtager en bekræftelse på e-mail og sms. (Demo – der er ikke booket noget.)", title:"Autorola – Book aflevering", finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
+ da:{mapLabel:"Kort over modtagecentre", choose:"Vælg", confirmStep:"Bekræft", sumTitle:"Tjek din booking", sumSub:"Se oplysningerne igennem, inden du booker endeligt.", sumHint:"Du kan gå tilbage og rette, hvis noget er forkert.", bookNow:"Book endeligt", cont2:"Fortsæt", week:"Uge", prevWeek:"Forrige uge", nextWeek:"Næste uge", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidigt flow (demo)", demoOff:"Afslut demo", demoBanner:"Demo af det fremtidige flow – tiderne er fiktive, og der bookes ikke noget.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Vælg dag", chooseTime:"Vælg tidspunkt", noTimes:"Ingen ledige tider denne dag.", confirm:"Bekræft booking", chosen:"Valgt", at:"kl.", closed:"Lukket", demoDone:"Du modtager en bekræftelse på e-mail og sms. (Demo – der er ikke booket noget.)", title:"Autorola – Book aflevering", finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
   steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt","Færdig"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
@@ -516,7 +524,7 @@ const AT = {
   q5:"Din booking", q5sub:"Tjek oplysningerne. Næste trin er at vælge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
- sv:{confirmStep:"Bekräfta", sumTitle:"Kontrollera din bokning", sumSub:"Gå igenom uppgifterna innan du bokar slutgiltigt.", sumHint:"Du kan gå tillbaka och ändra om något är fel.", bookNow:"Boka slutgiltigt", cont2:"Fortsätt", week:"Vecka", prevWeek:"Föregående vecka", nextWeek:"Nästa vecka", noTimesShort:"Inga lediga", demoOn:"Visa framtida flöde (demo)", demoOff:"Avsluta demo", demoBanner:"Demo av det framtida flödet – tiderna är fiktiva och inget bokas.", firstFree:"Första lediga tid", earliest:"Tidigaste tid", chooseDay:"Välj dag", chooseTime:"Välj tid", noTimes:"Inga lediga tider denna dag.", confirm:"Bekräfta bokning", chosen:"Vald", at:"kl.", closed:"Stängt", demoDone:"Du får en bekräftelse via e-post och sms. (Demo – inget har bokats.)", title:"Autorola – Boka återlämning", finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
+ sv:{mapLabel:"Karta över mottagningscenter", choose:"Välj", confirmStep:"Bekräfta", sumTitle:"Kontrollera din bokning", sumSub:"Gå igenom uppgifterna innan du bokar slutgiltigt.", sumHint:"Du kan gå tillbaka och ändra om något är fel.", bookNow:"Boka slutgiltigt", cont2:"Fortsätt", week:"Vecka", prevWeek:"Föregående vecka", nextWeek:"Nästa vecka", noTimesShort:"Inga lediga", demoOn:"Visa framtida flöde (demo)", demoOff:"Avsluta demo", demoBanner:"Demo av det framtida flödet – tiderna är fiktiva och inget bokas.", firstFree:"Första lediga tid", earliest:"Tidigaste tid", chooseDay:"Välj dag", chooseTime:"Välj tid", noTimes:"Inga lediga tider denna dag.", confirm:"Bekräfta bokning", chosen:"Vald", at:"kl.", closed:"Stängt", demoDone:"Du får en bekräftelse via e-post och sms. (Demo – inget har bokats.)", title:"Autorola – Boka återlämning", finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
   steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid","Klart"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
@@ -531,7 +539,7 @@ const AT = {
   q5:"Din bokning", q5sub:"Kontrollera uppgifterna. Nästa steg är att välja tid.", cust:"Kund", car:"Bil", ins:"Vagnskador", phoneL:"Telefon",
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
- no:{confirmStep:"Bekreft", sumTitle:"Sjekk bestillingen din", sumSub:"Gå gjennom opplysningene før du bestiller endelig.", sumHint:"Du kan gå tilbake og rette hvis noe er feil.", bookNow:"Bestill endelig", cont2:"Fortsett", week:"Uke", prevWeek:"Forrige uke", nextWeek:"Neste uke", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidig flyt (demo)", demoOff:"Avslutt demo", demoBanner:"Demo av den fremtidige flyten – tidene er fiktive, og ingenting bestilles.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Velg dag", chooseTime:"Velg tidspunkt", noTimes:"Ingen ledige tider denne dagen.", confirm:"Bekreft bestilling", chosen:"Valgt", at:"kl.", closed:"Stengt", demoDone:"Du får en bekreftelse på e-post og sms. (Demo – ingenting er bestilt.)", title:"Autorola – Bestill innlevering", finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
+ no:{mapLabel:"Kart over mottakssentre", choose:"Velg", confirmStep:"Bekreft", sumTitle:"Sjekk bestillingen din", sumSub:"Gå gjennom opplysningene før du bestiller endelig.", sumHint:"Du kan gå tilbake og rette hvis noe er feil.", bookNow:"Bestill endelig", cont2:"Fortsett", week:"Uke", prevWeek:"Forrige uke", nextWeek:"Neste uke", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidig flyt (demo)", demoOff:"Avslutt demo", demoBanner:"Demo av den fremtidige flyten – tidene er fiktive, og ingenting bestilles.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Velg dag", chooseTime:"Velg tidspunkt", noTimes:"Ingen ledige tider denne dagen.", confirm:"Bekreft bestilling", chosen:"Valgt", at:"kl.", closed:"Stengt", demoDone:"Du får en bekreftelse på e-post og sms. (Demo – ingenting er bestilt.)", title:"Autorola – Bestill innlevering", finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
   steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt","Ferdig"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
@@ -546,7 +554,7 @@ const AT = {
   q5:"Din bestilling", q5sub:"Sjekk opplysningene. Neste steg er å velge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
- fi:{confirmStep:"Vahvista", sumTitle:"Tarkista varauksesi", sumSub:"Käy tiedot läpi ennen kuin teet lopullisen varauksen.", sumHint:"Voit palata ja korjata, jos jokin on väärin.", bookNow:"Vahvista varaus", cont2:"Jatka", week:"Viikko", prevWeek:"Edellinen viikko", nextWeek:"Seuraava viikko", noTimesShort:"Ei vapaita", demoOn:"Näytä tuleva polku (demo)", demoOff:"Lopeta demo", demoBanner:"Tulevan polun demo – ajat ovat kuvitteellisia, eikä mitään varata.", firstFree:"Ensimmäinen vapaa aika", earliest:"Aikaisin aika", chooseDay:"Valitse päivä", chooseTime:"Valitse aika", noTimes:"Ei vapaita aikoja tänä päivänä.", confirm:"Vahvista varaus", chosen:"Valittu", at:"klo", closed:"Suljettu", demoDone:"Saat vahvistuksen sähköpostiin ja tekstiviestinä. (Demo – mitään ei ole varattu.)", title:"Autorola – Varaa palautus", finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
+ fi:{mapLabel:"Vastaanottopisteiden kartta", choose:"Valitse", confirmStep:"Vahvista", sumTitle:"Tarkista varauksesi", sumSub:"Käy tiedot läpi ennen kuin teet lopullisen varauksen.", sumHint:"Voit palata ja korjata, jos jokin on väärin.", bookNow:"Vahvista varaus", cont2:"Jatka", week:"Viikko", prevWeek:"Edellinen viikko", nextWeek:"Seuraava viikko", noTimesShort:"Ei vapaita", demoOn:"Näytä tuleva polku (demo)", demoOff:"Lopeta demo", demoBanner:"Tulevan polun demo – ajat ovat kuvitteellisia, eikä mitään varata.", firstFree:"Ensimmäinen vapaa aika", earliest:"Aikaisin aika", chooseDay:"Valitse päivä", chooseTime:"Valitse aika", noTimes:"Ei vapaita aikoja tänä päivänä.", confirm:"Vahvista varaus", chosen:"Valittu", at:"klo", closed:"Suljettu", demoDone:"Saat vahvistuksen sähköpostiin ja tekstiviestinä. (Demo – mitään ei ole varattu.)", title:"Autorola – Varaa palautus", finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
   steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika","Valmis"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
@@ -561,7 +569,7 @@ const AT = {
   q5:"Varauksesi", q5sub:"Tarkista tiedot. Seuraavaksi valitset ajan.", cust:"Asiakas", car:"Auto", ins:"Kaskovahingot", phoneL:"Puhelin",
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
- en:{confirmStep:"Confirm", sumTitle:"Check your booking", sumSub:"Review the details before you make the final booking.", sumHint:"You can go back and correct anything that's wrong.", bookNow:"Book now", cont2:"Continue", week:"Week", prevWeek:"Previous week", nextWeek:"Next week", noTimesShort:"None free", demoOn:"Show future flow (demo)", demoOff:"End demo", demoBanner:"Demo of the future flow – the times are fictitious and nothing is booked.", firstFree:"First available time", earliest:"Earliest", chooseDay:"Choose a day", chooseTime:"Choose a time", noTimes:"No available times this day.", confirm:"Confirm booking", chosen:"Selected", at:"at", closed:"Closed", demoDone:"You will receive a confirmation by email and text message. (Demo – nothing has been booked.)", title:"Autorola – Book a return", finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
+ en:{mapLabel:"Map of drop-off centres", choose:"Choose", confirmStep:"Confirm", sumTitle:"Check your booking", sumSub:"Review the details before you make the final booking.", sumHint:"You can go back and correct anything that's wrong.", bookNow:"Book now", cont2:"Continue", week:"Week", prevWeek:"Previous week", nextWeek:"Next week", noTimesShort:"None free", demoOn:"Show future flow (demo)", demoOff:"End demo", demoBanner:"Demo of the future flow – the times are fictitious and nothing is booked.", firstFree:"First available time", earliest:"Earliest", chooseDay:"Choose a day", chooseTime:"Choose a time", noTimes:"No available times this day.", confirm:"Confirm booking", chosen:"Selected", at:"at", closed:"Closed", demoDone:"You will receive a confirmation by email and text message. (Demo – nothing has been booked.)", title:"Autorola – Book a return", finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
   steps:["Leasing company","Your details","Service","Drop-off centre","Time","Done"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
@@ -638,7 +646,7 @@ function normalize(d){
   const arr = x => Array.isArray(x) ? x.filter(o => o && typeof o === "object") : [];
   return {
     companies: arr(d.companies).map(c => ({id:String(c.id||uid()), name:String(c.name||""), cabKey:String(c.cabKey||""), ...(okLogo(c.logo)?{logo:String(c.logo)}:{})})),
-    centers: arr(d.centers).map(c => ({id:String(c.id||uid()), name:String(c.name||""), address:String(c.address||""), zip:String(c.zip||""), city:String(c.city||""), phone:String(c.phone||"")})),
+    centers: arr(d.centers).map(c => ({id:String(c.id||uid()), name:String(c.name||""), address:String(c.address||""), zip:String(c.zip||""), city:String(c.city||""), phone:String(c.phone||""), lat:String(c.lat||""), lng:String(c.lng||"")})),
     services: arr(d.services).map(s => ({id:String(s.id||uid()), name:String(s.name||""), desc:String(s.desc||""), duration:String(s.duration||""),
       places: Array.isArray(s.places) ? s.places.filter(p=>p&&p.center).map(p=>({center:String(p.center), rid:String(p.rid||"")})) : (s.center ? [{center:String(s.center), rid:String(s.container||"")}] : []),
       companies:Array.isArray(s.companies)?s.companies.map(String):[]}))
@@ -700,6 +708,41 @@ const fmtDay = (d, o) => new Intl.DateTimeFormat(loc(), o).format(d);
 const fmtFirstFree = f => f ? `${fmtDay(f.day,{weekday:"short", day:"numeric", month:"short"})} ${T().at} ${f.time}` : "–";
 const DONE = () => isDemo() ? 7 : 6;
 const CONFIRM_ICON = '<path d="M4 6.5h16M4 12h16M4 17.5h10"/><path d="M15.5 17l2 2 3.5-4"/>';
+/* ===== kort ===== */
+const hasLL = c => isFinite(parseFloat(c.lat)) && isFinite(parseFloat(c.lng));
+async function geocode(c){
+  const q = [c.address, [c.zip, c.city].filter(Boolean).join(" "), "Danmark"].filter(Boolean).join(", "), key = "geo:" + q;
+  try{ const hit = localStorage.getItem(key); if(hit){ const [la, lo] = JSON.parse(hit); return {lat:la, lng:lo}; } }catch(e){}
+  const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), {headers:{"Accept-Language":"da"}});
+  const j = await r.json(); if(!j[0]) return null; const out = {lat:j[0].lat, lng:j[0].lon};
+  try{ localStorage.setItem(key, JSON.stringify([out.lat, out.lng])); }catch(e){} return out;
+}
+let leafletP = null;
+function loadLeaflet(){ if(window.L && window.L.map) return Promise.resolve(); if(leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l);
+    const sc = document.createElement("script"); sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  return leafletP; }
+let theMap = null, markers = {};
+async function drawMap(list, firsts){
+  const el = document.getElementById("cmap"); if(!el) return;
+  try{ await loadLeaflet(); }catch(e){ el.innerHTML = '<p class="hint" style="padding:12px">Kortet kunne ikke indlæses.</p>'; return; }
+  if(!document.body.contains(el)) return;
+  if(theMap){ theMap.remove(); theMap = null; } markers = {};
+  theMap = window.L.map(el, {scrollWheelZoom:false, zoomControl:true}).setView([56.0, 10.5], 6);
+  window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(theMap);
+  const pts = [];
+  const icon = window.L.divIcon({className:"cpin", html:'<span></span>', iconSize:[30,40], iconAnchor:[15,38], popupAnchor:[0,-34]});
+  for(const c of list){
+    let ll = hasLL(c) ? {lat:c.lat, lng:c.lng} : null;
+    if(!ll){ try{ ll = await geocode(c); }catch(e){} if(!ll) continue; await new Promise(r => setTimeout(r, 300)); }
+    if(!theMap || !document.body.contains(el)) return;
+    const f = firsts && firsts[c.id];
+    const m = window.L.marker([+ll.lat, +ll.lng], {icon, title:c.name}).addTo(theMap)
+      .bindPopup(`<b>${esc(c.name)}</b><br>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}${f ? `<br><span class="pf">${T().firstFree}: ${esc(fmtFirstFree(f))}</span>` : ""}<br><button type="button" class="popsel" data-ce="${esc(c.id)}">${T().choose} →</button>`);
+    markers[c.id] = m; pts.push([+ll.lat, +ll.lng]);
+  }
+  if(pts.length === 1) theMap.setView(pts[0], 11); else if(pts.length) theMap.fitBounds(pts, {padding:[30,30], maxZoom:11});
+}
 const STEP_ICONS = [
   '<path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6" />',
   '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
@@ -791,8 +834,9 @@ function render(){
     const list = placesOf(svcOf(state.se)), demo = isDemo();
     const firsts = demo ? Object.fromEntries(list.map(p => [p.center, demoFirst(p.center)])) : {};
     const best = demo ? list.map(p => firsts[p.center]).filter(Boolean).reduce((a,b) => !a || (b.day - a.day || b.time.localeCompare(a.time)) < 0 ? b : a, null) : null;
-    html = `${chosenBar()}<h2>${L.q4}</h2><p class="sub">${L.q4sub}</p><div class="list">${list.map(p=>{ const c = centerOf(p.center), f = firsts[p.center];
-      return `<button class="card pick" type="button" data-ce="${esc(c.id)}"><span class="ico">${ICONS.pin}</span><span class="txt"><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span>${demo ? `<span class="ffree${f && f === best ? " best" : ""}"><small>${f && f === best ? L.earliest : L.firstFree}</small><b>${esc(fmtFirstFree(f))}</b></span>` : ""}${ARROW}</button>`; }).join("")}</div>`;
+    queueMicrotask(() => drawMap(list.map(p => centerOf(p.center)), firsts));
+    html = `${chosenBar()}<h2>${L.q4}</h2><p class="sub">${L.q4sub}</p><div class="cwrap"><div class="cmapbox"><div id="cmap" class="cmap" role="region" aria-label="${L.mapLabel}"></div></div><div class="list">${list.map(p=>{ const c = centerOf(p.center), f = firsts[p.center];
+      return `<button class="card pick" type="button" data-ce="${esc(c.id)}"><span class="ico">${ICONS.pin}</span><span class="txt"><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span>${demo ? `<span class="ffree${f && f === best ? " best" : ""}"><small>${f && f === best ? L.earliest : L.firstFree}</small><b>${esc(fmtFirstFree(f))}</b></span>` : ""}${ARROW}</button>`; }).join("")}</div></div>`;
   } else if(state.step === 5 && isDemo()){
     const ce = centerOf(state.ce), today = new Date(); today.setHours(0,0,0,0);
     const monday = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
@@ -871,6 +915,8 @@ function updateSlotSel(){
   const bk = app.querySelector("[data-demobook]"); if(bk) bk.disabled = false;
 }
 function toTop(){ const r = app.getBoundingClientRect(); if(r.top < 0) app.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+app.addEventListener("mouseover", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
+app.addEventListener("focusin", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
 /* landekode-vælger */
 function ccOpen(on){ const l = document.getElementById("ccList"), b = document.getElementById("ccBtn"); if(!l || !b) return; l.hidden = !on; b.setAttribute("aria-expanded", on); if(on) (l.querySelector('[aria-selected="true"]') || l.firstElementChild)?.focus(); }
 function ccPick(code){ info.cc = code; saveInfo(); render(); document.getElementById("i_phone")?.focus(); }
@@ -928,6 +974,7 @@ function renderCfg(){
       + `<div class="acts"><span></span><button class="btn sm danger" type="button" id="del">Slet leasingselskab</button></div>`;
   } else if(tab === "centers"){
     h = f("Navn","name") + f("Adresse","address") + f("Postnr.","zip",'inputmode="numeric"') + f("By","city") + f("Telefon","phone",'type="tel"')
+      + `<div class="row"><span class="rl">Placering på kort</span><div><div class="llrow"><input data-k="lat" value="${esc(o.lat)}" placeholder="Breddegrad" aria-label="Breddegrad" inputmode="decimal"><input data-k="lng" value="${esc(o.lng)}" placeholder="Længdegrad" aria-label="Længdegrad" inputmode="decimal"><button class="btn sm" type="button" id="geoBtn">Find ud fra adressen</button></div><p class="hint">Udfyldes automatisk ved Gem og luk, hvis felterne er tomme. Du kan rette dem, hvis nålen står forkert.</p></div></div>`
       + `<div class="row"><span class="rl">Services og resource-nr.</span><div>${draft.services.length ? `<div class="places">${draft.services.map(sv=>{ const p = sv.places.find(x=>x.center===o.id); return `<div class="place${p?" on":""}"><label class="tgl"><input type="checkbox" data-ps="${esc(sv.id)}"${p?" checked":""}>${esc(sv.name||"(uden navn)")}</label>${p?`<div class="pf"><label>Resource-nr. (RID-nøgle)<input data-psrid="${esc(sv.id)}" value="${esc(p.rid)}" placeholder="fx c48c85f5-1e6b-4346-bd63-3edce2bd6dc2" spellcheck="false" class="${p.rid&&!okContainer(p.rid)?"bad":""}"></label></div>`:""}</div>`; }).join("")}</div><p class="hint">Sæt flueben ved de services, der kan bookes på dette center, og indsæt resource-nummeret (RID-nøglen) for hver af dem. En service vises først for kunderne på centret, når der er noteret en RID-nøgle.</p>` : `<p class="hint">Opret services under fanen <b>Services</b> – så kan du tilknytte dem her med hvert sit resource-nummer.</p>`}</div></div>`
       + `<div class="acts"><span class="hint">${draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length} services tilbydes på dette center.</span><button class="btn sm danger" type="button" id="del">Slet modtagecenter</button></div>`;
   } else {
@@ -977,6 +1024,7 @@ ed.addEventListener("change", async e => {
 });
 ed.addEventListener("click", async e => {
   const o = current();
+  if(e.target.id === "geoBtn" && o){ e.target.disabled = true; e.target.textContent = "Søger …"; try{ const ll = await geocode(o); if(ll){ o.lat = String(ll.lat); o.lng = String(ll.lng); renderCfg(); flash("Placering fundet – husk Gem og luk"); } else { flash("Adressen blev ikke fundet – tjek adresse, postnr. og by"); renderCfg(); } }catch(err){ flash("Kunne ikke slå adressen op"); renderCfg(); } return; }
   if(e.target.id === "rmLogo" && o){ delete o.logo; renderCfg(); }
   if(e.target.id === "del" && o){
     if(tab==="centers"){ const n = draft.services.filter(s=>s.places.some(p=>p.center===o.id)).length; if(n && !e.target.dataset.sure){ e.target.dataset.sure = "1"; e.target.textContent = `Slet alligevel (fjernes fra ${n} services)`; return; } draft.services.forEach(s=>{ s.places = s.places.filter(p=>p.center!==o.id); }); }
@@ -1031,6 +1079,7 @@ document.getElementById("save").addEventListener("click", async () => {
   if(saving) return;
   draft.services.forEach(sv => { sv.places = sv.places.filter(p => draft.centers.some(c => c.id === p.center)); });
   const bad = draft.services.find(sv => sv.places.some(p => p.rid && !okContainer(p.rid))); if(bad){ const p = bad.places.find(p => p.rid && !okContainer(p.rid)), c = draft.centers.find(c => c.id === p.center); tab = "services"; sel.services = bad.id; renderCfg(); flash(`RID-nøglen for "${bad.name}" på ${c?.name||"et modtagecenter"} ser forkert ud – ret den eller slet den`); return; }
+  for(const c of draft.centers){ if(!hasLL(c) && (c.address || c.city)){ try{ const ll = await geocode(c); if(ll){ c.lat = String(ll.lat); c.lng = String(ll.lng); } }catch(err){} } }
   data = clone(draft); const ok = store(); state = {step:1}; render();
   if(!gh.token){ if(ok){ dlg.close(); return; } flash("Kunne ikke gemme – prøv mindre logoer"); return; }
   const btn = document.getElementById("save"); saving = true; btn.disabled = true; btn.textContent = "Udgiver …";
