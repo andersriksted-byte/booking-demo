@@ -647,9 +647,9 @@ const STEP_ICONS = [
   '<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>'
 ];
 function stepsHtml(){
-  const s = state.step, n = STEP_ICONS.length, pct = ((s - 1) / (n - 1)) * 100, L = T();
+  const s = state.step, n = state.step === 6 ? 6 : 5, pct = ((s - 1) / (n - 1)) * 100, L = T();
   return `<nav class="prog" aria-label="${L.nav}"><div class="prog-head"><span class="prog-count">${fmt(L.stepOf,{s,n})}</span><span class="prog-now">${L.steps[s-1]}</span><span class="prog-pct">${Math.round(pct)} %</span></div>
-    <ol class="prog-steps" style="--p:${pct}%;--n:${n}">${STEP_ICONS.map((ic,i) => { const k = i + 1, t = L.steps[i], st = k < s ? "done" : k === s ? "on" : "todo";
+    <ol class="prog-steps" style="--p:${pct}%;--n:${n}">${STEP_ICONS.slice(0, n).map((ic,i) => { const k = i + 1, t = L.steps[i], st = k < s ? "done" : k === s ? "on" : "todo";
       return `<li class="${st}"${k===s?' aria-current="step"':""}>${k < s ? `<button class="goto" type="button" data-goto="${k}" aria-label="${L.goBack} ${t}">` : ""}<span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true">${k < s ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : ic}</svg></span><span class="lbl">${t}</span>${k < s ? "</button>" : ""}</li>`; }).join("")}</ol></nav>`;
 }
 function chosenBar(){
@@ -734,7 +734,6 @@ function render(){
   } else {
     const co = compOf(state.co), link = bookingLink(co, placeOf());
     html = link ? `${chosenBar()}<div class="frame"><iframe src="${esc(link)}" title="${L.pick}" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      <div class="finish"><button class="btn pri big" type="button" data-finish="1">${L.finishBtn} <span aria-hidden="true">✓</span></button><span class="hint">${L.finishHint}</span></div>
       <p class="hint" style="margin-top:10px">${L.notShown} <a href="${esc(link)}" target="_blank" rel="noopener">${L.openNew}</a>.</p>`
       : `${chosenBar()}<div class="cab">${L.notReady}<br><span class="hint">${co.cabKey ? "Admin: der mangler en RID-nøgle for denne service på dette modtagecenter." : `Admin: der mangler en CAB-nøgle for ${esc(co.name)}.`}</span></div>`;
   }
