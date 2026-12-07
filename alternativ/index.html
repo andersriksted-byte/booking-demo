@@ -764,6 +764,12 @@ app.addEventListener("submit", e => {
   if(first){ first.focus(); return; }
   state = {step:3, co:state.co}; render(); app.scrollIntoView({block:"start", behavior:"smooth"});
 });
+/* automatisk "Færdig", når CAB sender et signal fra bookingbekræftelsen (kræver at CAB tilføjer postMessage) */
+window.addEventListener("message", e => {
+  if(e.origin !== "https://automotive-damageinspection.cabgroup.net") return;
+  const d = e.data, ok = d === "cab-booking-confirmed" || (d && typeof d === "object" && (d.type === "cab-booking-confirmed" || d.type === "bookingConfirmed"));
+  if(ok && state.step === 5){ state = {...state, step:6}; render(); app.scrollIntoView({block:"start", behavior:"smooth"}); }
+});
 /* landekode-vælger */
 function ccOpen(on){ const l = document.getElementById("ccList"), b = document.getElementById("ccBtn"); if(!l || !b) return; l.hidden = !on; b.setAttribute("aria-expanded", on); if(on) (l.querySelector('[aria-selected="true"]') || l.firstElementChild)?.focus(); }
 function ccPick(code){ info.cc = code; saveInfo(); render(); document.getElementById("i_phone")?.focus(); }
