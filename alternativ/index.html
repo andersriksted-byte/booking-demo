@@ -127,8 +127,9 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .ff .tick{position:absolute;right:12px;top:17px;width:24px;height:24px;border-radius:50%;background:#1d7a4a;display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .ff .tick svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ff.ok .tick{transform:scale(1)}
-.ff.suffix::after{content:"km";position:absolute;right:44px;top:27px;font-size:14px;font-weight:700;color:var(--mute)}
+.ff.suffix::after{opacity:0;transition:opacity .2s;content:"km";position:absolute;right:44px;top:27px;font-size:14px;font-weight:700;color:var(--mute)}
 .ff.suffix.ok::after{right:46px}
+.ff.suffix:has(input:not(:placeholder-shown))::after,.ff.suffix:focus-within::after{opacity:1}
 .ferr{display:block;min-height:0;font-size:13px;font-weight:700;color:#b42318;margin:4px 2px 0}
 .bad .ff input,.ff.bad input{border-color:#b42318}.bad .plate{border-color:#b42318}
 .platewrap{margin-bottom:14px}
@@ -262,7 +263,7 @@ try{ info = JSON.parse(sessionStorage.getItem("booking-alt-info")||"{}") || {}; 
 const INFO_FIELDS = [
   {k:"first", l:"Fornavn", auto:"given-name"}, {k:"last", l:"Efternavn", auto:"family-name"},
   {k:"email", l:"E-mail", type:"email", auto:"email"}, {k:"phone", l:"Telefonnummer", type:"tel", auto:"tel"},
-  {k:"plate", l:"Din nummerplade", auto:"off", max:20, upper:true}, {k:"km", l:"Forventet kilometerstand ved aflevering", mode:"numeric"},
+  {k:"plate", l:"Din nummerplade", auto:"off", max:20, upper:true}, {k:"km", l:"Forventet km-stand ved aflevering", mode:"numeric"},
   {k:"make", l:"Mærke"}, {k:"model", l:"Model"},
   {k:"kasko", l:"Skal der anmeldes skader til din kaskoforsikring?", select:["Ja","Nej"]}
 ];
