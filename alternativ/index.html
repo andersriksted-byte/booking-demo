@@ -129,10 +129,10 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .prog-count{font-size:13px;font-weight:700;color:var(--mute);text-transform:none}
 .prog-now{font-size:17px;font-weight:800;color:var(--ink)}
 .prog-pct{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.prog-steps{--p:0%;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
-.prog-steps::before,.prog-steps::after{content:"";position:absolute;top:17px;left:calc(100%/12);height:4px;border-radius:4px}
-.prog-steps::before{right:calc(100%/12);background:light-dark(#dfe9eb,#24404a)}
-.prog-steps::after{width:calc((100% - 100%/6) * var(--p) / 100%);background:linear-gradient(90deg,var(--petrol2),var(--accent));box-shadow:0 0 12px rgba(255,107,61,.45);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.prog-steps{--p:0%;--n:6;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
+.prog-steps::before,.prog-steps::after{content:"";position:absolute;top:17px;left:calc(100% / var(--n) / 2);height:4px;border-radius:4px}
+.prog-steps::before{right:calc(100% / var(--n) / 2);background:light-dark(#dfe9eb,#24404a)}
+.prog-steps::after{width:calc((100% - 100% / var(--n)) * var(--p) / 100%);background:linear-gradient(90deg,var(--petrol2),var(--accent));box-shadow:0 0 12px rgba(255,107,61,.45);transition:width .6s cubic-bezier(.2,.7,.2,1)}
 .prog-steps li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
 .prog-steps .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid light-dark(#d5e1e3,#2c4a54);color:var(--mute);transition:all .3s}
 .prog-steps .dot svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -223,6 +223,15 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .card.svc:hover .arrow,.card.svc:focus-visible .arrow{background:var(--c1);color:#fff}
 .card.svc h3{color:var(--ink)}
 .linktest{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 14px}.linktest summary{cursor:pointer;font-weight:600;font-size:14px}.linktest code{font-size:12px;color:var(--mute)}
+.finish{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,light-dark(#eaf7ef,#10301d),light-dark(#f4fbf6,#0f2620));border:1px solid light-dark(#cbead6,#1f4d33)}
+.finish .btn.big{background:linear-gradient(135deg,#1d7a4a,#22a35a);box-shadow:0 10px 24px rgba(29,122,74,.3)}
+.done{text-align:center;padding:30px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.dico{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#22a35a,#1d7a4a);box-shadow:0 0 0 10px rgba(34,163,90,.14),0 14px 30px rgba(29,122,74,.35);margin-bottom:18px;animation:pop2 .5s cubic-bezier(.3,1.6,.5,1)}
+.dico svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop2{from{transform:scale(.4);opacity:0}}
+.done h2{font-size:clamp(22px,3vw,28px)}.done .sub{max-width:52ch}
+.dsum{font-weight:700;margin:0 0 18px;color:var(--petrol2)}
+@media(prefers-reduced-motion:reduce){.dico{animation:none}}
 /* kasko */
 .ksel{position:relative}
 .ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
@@ -450,8 +459,8 @@ const LANGS = ["da","sv","no","fi","en"];
 const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
- da:{name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
-  steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
+ da:{finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
+  steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt","Færdig"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
   q2:"Fortæl os lidt om dig og bilen", q2sub:"Det tager under et minut. Oplysningerne sendes med bookingen, så du ikke skal skrive dem igen.",
@@ -465,8 +474,8 @@ const AT = {
   q5:"Din booking", q5sub:"Tjek oplysningerne. Næste trin er at vælge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
- sv:{name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
-  steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
+ sv:{finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
+  steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid","Klart"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
   q2:"Berätta lite om dig och bilen", q2sub:"Det tar mindre än en minut. Uppgifterna skickas med bokningen så att du inte behöver skriva dem igen.",
@@ -480,8 +489,8 @@ const AT = {
   q5:"Din bokning", q5sub:"Kontrollera uppgifterna. Nästa steg är att välja tid.", cust:"Kund", car:"Bil", ins:"Vagnskador", phoneL:"Telefon",
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
- no:{name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
-  steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
+ no:{finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
+  steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt","Ferdig"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
   q2:"Fortell oss litt om deg og bilen", q2sub:"Det tar under ett minutt. Opplysningene sendes med bestillingen, så du slipper å skrive dem på nytt.",
@@ -495,8 +504,8 @@ const AT = {
   q5:"Din bestilling", q5sub:"Sjekk opplysningene. Neste steg er å velge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
- fi:{name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
-  steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
+ fi:{finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
+  steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika","Valmis"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
   q2:"Kerro meille itsestäsi ja autosta", q2sub:"Se vie alle minuutin. Tiedot lähetetään varauksen mukana, joten sinun ei tarvitse kirjoittaa niitä uudelleen.",
@@ -510,8 +519,8 @@ const AT = {
   q5:"Varauksesi", q5sub:"Tarkista tiedot. Seuraavaksi valitset ajan.", cust:"Asiakas", car:"Auto", ins:"Kaskovahingot", phoneL:"Puhelin",
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
- en:{name:"English", h1:"Book an inspection or return of your lease car",
-  steps:["Leasing company","Your details","Service","Drop-off centre","Time"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
+ en:{finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
+  steps:["Leasing company","Your details","Service","Drop-off centre","Time","Done"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
   q2:"Tell us a little about you and the car", q2sub:"It takes less than a minute. Your details are sent with the booking so you don't have to type them again.",
@@ -634,12 +643,13 @@ const STEP_ICONS = [
   '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
   '<rect x="5.5" y="4" width="13" height="16.5" rx="2.5"/><path d="M9 12.5l2.2 2.2 4-4.4"/>',
   '<path d="M12 21s-6.5-5.8-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
-  '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>'
+  '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>',
+  '<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>'
 ];
 function stepsHtml(){
   const s = state.step, n = STEP_ICONS.length, pct = ((s - 1) / (n - 1)) * 100, L = T();
   return `<nav class="prog" aria-label="${L.nav}"><div class="prog-head"><span class="prog-count">${fmt(L.stepOf,{s,n})}</span><span class="prog-now">${L.steps[s-1]}</span><span class="prog-pct">${Math.round(pct)} %</span></div>
-    <ol class="prog-steps" style="--p:${pct}%">${STEP_ICONS.map((ic,i) => { const k = i + 1, t = L.steps[i], st = k < s ? "done" : k === s ? "on" : "todo";
+    <ol class="prog-steps" style="--p:${pct}%;--n:${n}">${STEP_ICONS.map((ic,i) => { const k = i + 1, t = L.steps[i], st = k < s ? "done" : k === s ? "on" : "todo";
       return `<li class="${st}"${k===s?' aria-current="step"':""}>${k < s ? `<button class="goto" type="button" data-goto="${k}" aria-label="${L.goBack} ${t}">` : ""}<span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true">${k < s ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : ic}</svg></span><span class="lbl">${t}</span>${k < s ? "</button>" : ""}</li>`; }).join("")}</ol></nav>`;
 }
 function chosenBar(){
@@ -655,7 +665,7 @@ let urlReady = false;
 function urlFor(){
   const q = new URLSearchParams(location.search); ["selskab","center","service","trin"].forEach(k => q.delete(k));
   const co = state.co && compOf(state.co), se = state.se && svcOf(state.se), ce = state.ce && centerOf(state.ce);
-  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name)); if(ce && state.step >= 5) q.set("center", slug(ce.name));
+  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name)); if(ce && state.step >= 5) q.set("center", slug(ce.name)); if(state.step === 6) q.set("trin", "faerdig");
   const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "");
 }
 function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search){ try{ history.pushState(null, "", u); }catch(e){} } }
@@ -716,9 +726,15 @@ function render(){
     const list = placesOf(svcOf(state.se));
     html = `${chosenBar()}<h2>${L.q4}</h2><p class="sub">${L.q4sub}</p><div class="list">${list.map(p=>{ const c = centerOf(p.center);
       return `<button class="card pick" type="button" data-ce="${esc(c.id)}"><span class="ico">${ICONS.pin}</span><span class="txt"><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span>${ARROW}</button>`; }).join("")}</div>`;
+  } else if(state.step === 6){
+    const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce);
+    html = `<div class="done"><span class="dico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${L.doneTitle}</h2><p class="sub">${L.doneText}</p>
+      <p class="dsum">${[co?.name, se?.name, ce?.name].filter(Boolean).map(esc).join(" · ")}</p>
+      <button class="btn pri big" type="button" data-back="1">${L.newBooking} <span aria-hidden="true">→</span></button></div>`;
   } else {
     const co = compOf(state.co), link = bookingLink(co, placeOf());
     html = link ? `${chosenBar()}<div class="frame"><iframe src="${esc(link)}" title="${L.pick}" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="finish"><button class="btn pri big" type="button" data-finish="1">${L.finishBtn} <span aria-hidden="true">✓</span></button><span class="hint">${L.finishHint}</span></div>
       <p class="hint" style="margin-top:10px">${L.notShown} <a href="${esc(link)}" target="_blank" rel="noopener">${L.openNew}</a>.</p>`
       : `${chosenBar()}<div class="cab">${L.notReady}<br><span class="hint">${co.cabKey ? "Admin: der mangler en RID-nøgle for denne service på dette modtagecenter." : `Admin: der mangler en CAB-nøgle for ${esc(co.name)}.`}</span></div>`;
   }
@@ -761,6 +777,7 @@ document.addEventListener("click", e => { const l = document.getElementById("ccL
 app.addEventListener("click", async e => {
   if(e.target.closest("#ccBtn")){ const l = document.getElementById("ccList"); ccOpen(l.hidden); return; }
   const cc = e.target.closest("#ccList [data-cc]"); if(cc){ ccPick(cc.dataset.cc); return; }
+  if(e.target.closest("[data-finish]")){ state = {...state, step:6}; render(); app.scrollIntoView({block:"start", behavior:"smooth"}); return; }
   const t = e.target.closest("[data-co],[data-ce],[data-se],[data-back],[data-book],[data-prev],[data-goto]"); if(!t) return;
   if(t.dataset.back){ state = {step:1}; info = {}; try{ sessionStorage.removeItem("booking-alt-info"); }catch(err){} }
   else if(t.dataset.prev || t.dataset.goto){ const to = t.dataset.goto ? +t.dataset.goto : state.step - 1;
