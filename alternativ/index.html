@@ -267,6 +267,13 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .wk-slots .tslot{padding:7px 0;font-size:14px;border-radius:10px}
 .wk-none{font-size:12px;color:var(--mute);text-align:center;padding-top:10px}
 .tp-sel{min-height:24px}
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.sumcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.sumcard h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.sumcard p{margin:0 0 4px;font-size:14px}.sumcard .big{font-size:18px;font-weight:800;text-transform:capitalize;margin-bottom:6px}
+.sumcard.hl{grid-column:1/-1;background:linear-gradient(120deg,light-dark(#eef6f7,#16323a),light-dark(#fff6f1,#2a1d18));border-color:light-dark(#cfe3e8,#24404a)}
+.sumcard dl{margin:0;display:grid;gap:3px}.sumcard dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;font-size:14px}.sumcard dt{color:var(--mute)}.sumcard dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:600px){.sumgrid{grid-template-columns:minmax(0,1fr)}}
 /* kasko */
 .ksel{position:relative}
 .ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
@@ -494,7 +501,7 @@ const LANGS = ["da","sv","no","fi","en"];
 const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
- da:{week:"Uge", prevWeek:"Forrige uge", nextWeek:"Næste uge", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidigt flow (demo)", demoOff:"Afslut demo", demoBanner:"Demo af det fremtidige flow – tiderne er fiktive, og der bookes ikke noget.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Vælg dag", chooseTime:"Vælg tidspunkt", noTimes:"Ingen ledige tider denne dag.", confirm:"Bekræft booking", chosen:"Valgt", at:"kl.", closed:"Lukket", demoDone:"Du modtager en bekræftelse på e-mail og sms. (Demo – der er ikke booket noget.)", title:"Autorola – Book aflevering", finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
+ da:{confirmStep:"Bekræft", sumTitle:"Tjek din booking", sumSub:"Se oplysningerne igennem, inden du booker endeligt.", sumHint:"Du kan gå tilbage og rette, hvis noget er forkert.", bookNow:"Book endeligt", cont2:"Fortsæt", week:"Uge", prevWeek:"Forrige uge", nextWeek:"Næste uge", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidigt flow (demo)", demoOff:"Afslut demo", demoBanner:"Demo af det fremtidige flow – tiderne er fiktive, og der bookes ikke noget.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Vælg dag", chooseTime:"Vælg tidspunkt", noTimes:"Ingen ledige tider denne dag.", confirm:"Bekræft booking", chosen:"Valgt", at:"kl.", closed:"Lukket", demoDone:"Du modtager en bekræftelse på e-mail og sms. (Demo – der er ikke booket noget.)", title:"Autorola – Book aflevering", finishBtn:"Jeg har booket – afslut", finishHint:"Tryk her, når du har fået bookingbekræftelsen ovenfor.", doneTitle:"Tak – din booking er gennemført", doneText:"Du modtager en bekræftelse fra modtagecentret. Du kan nu lukke siden.", newBooking:"Ny booking", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
   steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt","Færdig"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
@@ -509,7 +516,7 @@ const AT = {
   q5:"Din booking", q5sub:"Tjek oplysningerne. Næste trin er at vælge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
- sv:{week:"Vecka", prevWeek:"Föregående vecka", nextWeek:"Nästa vecka", noTimesShort:"Inga lediga", demoOn:"Visa framtida flöde (demo)", demoOff:"Avsluta demo", demoBanner:"Demo av det framtida flödet – tiderna är fiktiva och inget bokas.", firstFree:"Första lediga tid", earliest:"Tidigaste tid", chooseDay:"Välj dag", chooseTime:"Välj tid", noTimes:"Inga lediga tider denna dag.", confirm:"Bekräfta bokning", chosen:"Vald", at:"kl.", closed:"Stängt", demoDone:"Du får en bekräftelse via e-post och sms. (Demo – inget har bokats.)", title:"Autorola – Boka återlämning", finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
+ sv:{confirmStep:"Bekräfta", sumTitle:"Kontrollera din bokning", sumSub:"Gå igenom uppgifterna innan du bokar slutgiltigt.", sumHint:"Du kan gå tillbaka och ändra om något är fel.", bookNow:"Boka slutgiltigt", cont2:"Fortsätt", week:"Vecka", prevWeek:"Föregående vecka", nextWeek:"Nästa vecka", noTimesShort:"Inga lediga", demoOn:"Visa framtida flöde (demo)", demoOff:"Avsluta demo", demoBanner:"Demo av det framtida flödet – tiderna är fiktiva och inget bokas.", firstFree:"Första lediga tid", earliest:"Tidigaste tid", chooseDay:"Välj dag", chooseTime:"Välj tid", noTimes:"Inga lediga tider denna dag.", confirm:"Bekräfta bokning", chosen:"Vald", at:"kl.", closed:"Stängt", demoDone:"Du får en bekräftelse via e-post och sms. (Demo – inget har bokats.)", title:"Autorola – Boka återlämning", finishBtn:"Jag har bokat – avsluta", finishHint:"Tryck här när du har fått bokningsbekräftelsen ovan.", doneTitle:"Tack – din bokning är klar", doneText:"Du får en bekräftelse från mottagningscentret. Du kan nu stänga sidan.", newBooking:"Ny bokning", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
   steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid","Klart"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
@@ -524,7 +531,7 @@ const AT = {
   q5:"Din bokning", q5sub:"Kontrollera uppgifterna. Nästa steg är att välja tid.", cust:"Kund", car:"Bil", ins:"Vagnskador", phoneL:"Telefon",
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
- no:{week:"Uke", prevWeek:"Forrige uke", nextWeek:"Neste uke", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidig flyt (demo)", demoOff:"Avslutt demo", demoBanner:"Demo av den fremtidige flyten – tidene er fiktive, og ingenting bestilles.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Velg dag", chooseTime:"Velg tidspunkt", noTimes:"Ingen ledige tider denne dagen.", confirm:"Bekreft bestilling", chosen:"Valgt", at:"kl.", closed:"Stengt", demoDone:"Du får en bekreftelse på e-post og sms. (Demo – ingenting er bestilt.)", title:"Autorola – Bestill innlevering", finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
+ no:{confirmStep:"Bekreft", sumTitle:"Sjekk bestillingen din", sumSub:"Gå gjennom opplysningene før du bestiller endelig.", sumHint:"Du kan gå tilbake og rette hvis noe er feil.", bookNow:"Bestill endelig", cont2:"Fortsett", week:"Uke", prevWeek:"Forrige uke", nextWeek:"Neste uke", noTimesShort:"Ingen ledige", demoOn:"Vis fremtidig flyt (demo)", demoOff:"Avslutt demo", demoBanner:"Demo av den fremtidige flyten – tidene er fiktive, og ingenting bestilles.", firstFree:"Første ledige tid", earliest:"Tidligste tid", chooseDay:"Velg dag", chooseTime:"Velg tidspunkt", noTimes:"Ingen ledige tider denne dagen.", confirm:"Bekreft bestilling", chosen:"Valgt", at:"kl.", closed:"Stengt", demoDone:"Du får en bekreftelse på e-post og sms. (Demo – ingenting er bestilt.)", title:"Autorola – Bestill innlevering", finishBtn:"Jeg har bestilt – avslutt", finishHint:"Trykk her når du har fått bestillingsbekreftelsen ovenfor.", doneTitle:"Takk – bestillingen din er fullført", doneText:"Du får en bekreftelse fra mottakssenteret. Du kan nå lukke siden.", newBooking:"Ny bestilling", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
   steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt","Ferdig"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
@@ -539,7 +546,7 @@ const AT = {
   q5:"Din bestilling", q5sub:"Sjekk opplysningene. Neste steg er å velge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
- fi:{week:"Viikko", prevWeek:"Edellinen viikko", nextWeek:"Seuraava viikko", noTimesShort:"Ei vapaita", demoOn:"Näytä tuleva polku (demo)", demoOff:"Lopeta demo", demoBanner:"Tulevan polun demo – ajat ovat kuvitteellisia, eikä mitään varata.", firstFree:"Ensimmäinen vapaa aika", earliest:"Aikaisin aika", chooseDay:"Valitse päivä", chooseTime:"Valitse aika", noTimes:"Ei vapaita aikoja tänä päivänä.", confirm:"Vahvista varaus", chosen:"Valittu", at:"klo", closed:"Suljettu", demoDone:"Saat vahvistuksen sähköpostiin ja tekstiviestinä. (Demo – mitään ei ole varattu.)", title:"Autorola – Varaa palautus", finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
+ fi:{confirmStep:"Vahvista", sumTitle:"Tarkista varauksesi", sumSub:"Käy tiedot läpi ennen kuin teet lopullisen varauksen.", sumHint:"Voit palata ja korjata, jos jokin on väärin.", bookNow:"Vahvista varaus", cont2:"Jatka", week:"Viikko", prevWeek:"Edellinen viikko", nextWeek:"Seuraava viikko", noTimesShort:"Ei vapaita", demoOn:"Näytä tuleva polku (demo)", demoOff:"Lopeta demo", demoBanner:"Tulevan polun demo – ajat ovat kuvitteellisia, eikä mitään varata.", firstFree:"Ensimmäinen vapaa aika", earliest:"Aikaisin aika", chooseDay:"Valitse päivä", chooseTime:"Valitse aika", noTimes:"Ei vapaita aikoja tänä päivänä.", confirm:"Vahvista varaus", chosen:"Valittu", at:"klo", closed:"Suljettu", demoDone:"Saat vahvistuksen sähköpostiin ja tekstiviestinä. (Demo – mitään ei ole varattu.)", title:"Autorola – Varaa palautus", finishBtn:"Olen varannut – lopeta", finishHint:"Paina tästä, kun olet saanut varausvahvistuksen yllä.", doneTitle:"Kiitos – varauksesi on valmis", doneText:"Saat vahvistuksen vastaanottopisteestä. Voit nyt sulkea sivun.", newBooking:"Uusi varaus", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
   steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika","Valmis"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
@@ -554,7 +561,7 @@ const AT = {
   q5:"Varauksesi", q5sub:"Tarkista tiedot. Seuraavaksi valitset ajan.", cust:"Asiakas", car:"Auto", ins:"Kaskovahingot", phoneL:"Puhelin",
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
- en:{week:"Week", prevWeek:"Previous week", nextWeek:"Next week", noTimesShort:"None free", demoOn:"Show future flow (demo)", demoOff:"End demo", demoBanner:"Demo of the future flow – the times are fictitious and nothing is booked.", firstFree:"First available time", earliest:"Earliest", chooseDay:"Choose a day", chooseTime:"Choose a time", noTimes:"No available times this day.", confirm:"Confirm booking", chosen:"Selected", at:"at", closed:"Closed", demoDone:"You will receive a confirmation by email and text message. (Demo – nothing has been booked.)", title:"Autorola – Book a return", finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
+ en:{confirmStep:"Confirm", sumTitle:"Check your booking", sumSub:"Review the details before you make the final booking.", sumHint:"You can go back and correct anything that's wrong.", bookNow:"Book now", cont2:"Continue", week:"Week", prevWeek:"Previous week", nextWeek:"Next week", noTimesShort:"None free", demoOn:"Show future flow (demo)", demoOff:"End demo", demoBanner:"Demo of the future flow – the times are fictitious and nothing is booked.", firstFree:"First available time", earliest:"Earliest", chooseDay:"Choose a day", chooseTime:"Choose a time", noTimes:"No available times this day.", confirm:"Confirm booking", chosen:"Selected", at:"at", closed:"Closed", demoDone:"You will receive a confirmation by email and text message. (Demo – nothing has been booked.)", title:"Autorola – Book a return", finishBtn:"I've booked – finish", finishHint:"Press here once you have the booking confirmation above.", doneTitle:"Thank you – your booking is complete", doneText:"You will receive a confirmation from the drop-off centre. You can now close this page.", newBooking:"New booking", name:"English", h1:"Book an inspection or return of your lease car",
   steps:["Leasing company","Your details","Service","Drop-off centre","Time","Done"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
@@ -691,6 +698,8 @@ function demoSlots(centerId, day){
 function demoFirst(centerId){ for(const d of demoDays(30)){ const sl = demoSlots(centerId, d); if(sl.length) return {day:d, time:sl[0]}; } return null; }
 const fmtDay = (d, o) => new Intl.DateTimeFormat(loc(), o).format(d);
 const fmtFirstFree = f => f ? `${fmtDay(f.day,{weekday:"short", day:"numeric", month:"short"})} ${T().at} ${f.time}` : "–";
+const DONE = () => isDemo() ? 7 : 6;
+const CONFIRM_ICON = '<path d="M4 6.5h16M4 12h16M4 17.5h10"/><path d="M15.5 17l2 2 3.5-4"/>';
 const STEP_ICONS = [
   '<path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6" />',
   '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
@@ -700,9 +709,11 @@ const STEP_ICONS = [
   '<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>'
 ];
 function stepsHtml(){
-  const s = state.step, n = state.step === 6 || isDemo() ? 6 : 5, pct = ((s - 1) / (n - 1)) * 100, L = T();
-  return `<nav class="prog" aria-label="${L.nav}"><div class="prog-head"><span class="prog-count">${fmt(L.stepOf,{s,n})}</span><span class="prog-now">${L.steps[s-1]}</span><span class="prog-pct">${Math.round(pct)} %</span></div>
-    <ol class="prog-steps" style="--p:${pct}%;--n:${n}">${STEP_ICONS.slice(0, n).map((ic,i) => { const k = i + 1, t = L.steps[i], st = k < s ? "done" : k === s ? "on" : "todo";
+  const L = T(), demo = isDemo(), s = state.step, n = demo ? 7 : (state.step === 6 ? 6 : 5), pct = ((s - 1) / (n - 1)) * 100;
+  const icons = demo ? [...STEP_ICONS.slice(0,5), CONFIRM_ICON, STEP_ICONS[5]] : STEP_ICONS.slice(0, n);
+  const labels = demo ? [...L.steps.slice(0,5), L.confirmStep, L.steps[5]] : L.steps.slice(0, n);
+  return `<nav class="prog" aria-label="${L.nav}"><div class="prog-head"><span class="prog-count">${fmt(L.stepOf,{s,n})}</span><span class="prog-now">${labels[s-1]}</span><span class="prog-pct">${Math.round(pct)} %</span></div>
+    <ol class="prog-steps" style="--p:${pct}%;--n:${n}">${icons.map((ic,i) => { const k = i + 1, t = labels[i], st = k < s ? "done" : k === s ? "on" : "todo";
       return `<li class="${st}"${k===s?' aria-current="step"':""}>${k < s ? `<button class="goto" type="button" data-goto="${k}" aria-label="${L.goBack} ${t}">` : ""}<span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true">${k < s ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : ic}</svg></span><span class="lbl">${t}</span>${k < s ? "</button>" : ""}</li>`; }).join("")}</ol></nav>`;
 }
 function chosenBar(){
@@ -718,7 +729,7 @@ let urlReady = false;
 function urlFor(){
   const q = new URLSearchParams(location.search); ["selskab","center","service","trin"].forEach(k => q.delete(k));
   const co = state.co && compOf(state.co), se = state.se && svcOf(state.se), ce = state.ce && centerOf(state.ce);
-  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name)); if(ce && state.step >= 5) q.set("center", slug(ce.name)); if(state.step === 6) q.set("trin", "faerdig");
+  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name)); if(ce && state.step >= 5) q.set("center", slug(ce.name)); if(isDemo() && state.step === 6) q.set("trin", "bekraeft"); if(state.step === DONE()) q.set("trin", "faerdig");
   const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "");
 }
 function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search){ try{ history.pushState(null, "", u); }catch(e){} } }
@@ -796,8 +807,19 @@ function render(){
       <div class="wk-grid">${days.map(x => { const k = isoDay(x.d);
         return `<div class="wk-col${x.d.getTime() === today.getTime() ? " today" : ""}"><div class="wk-day"><span class="dw">${esc(fmtDay(x.d,{weekday:"short"}))}</span><span class="dn">${x.d.getDate()}</span><span class="dm">${esc(fmtDay(x.d,{month:"short"}))}</span></div>
           <div class="wk-slots">${x.sl.length ? x.sl.map(t => `<button type="button" class="tslot${state.day === k && state.slot === t ? " on" : ""}" data-day="${k}" data-slot="${t}" aria-pressed="${state.day === k && state.slot === t}">${t}</button>`).join("") : `<span class="wk-none">${x.past ? "–" : L.noTimesShort}</span>`}</div></div>`; }).join("")}</div>
-      <div class="tp-bar"><span class="tp-sel">${state.slot && selDate ? `${L.chosen}: <b>${esc(fmtDay(selDate,{weekday:"short", day:"numeric", month:"short"}))} ${L.at} ${state.slot}</b>` : `<span class="hint">${L.chooseTime}</span>`}</span><button type="button" class="btn pri big" data-demobook="1"${state.slot ? "" : " disabled"}>${L.confirm} <span aria-hidden="true">✓</span></button></div></div>`;
-  } else if(state.step === 6){
+      <div class="tp-bar"><span class="tp-sel">${state.slot && selDate ? `${L.chosen}: <b>${esc(fmtDay(selDate,{weekday:"short", day:"numeric", month:"short"}))} ${L.at} ${state.slot}</b>` : `<span class="hint">${L.chooseTime}</span>`}</span><button type="button" class="btn pri big" data-demobook="1"${state.slot ? "" : " disabled"}>${L.cont2} <span aria-hidden="true">→</span></button></div></div>`;
+  } else if(state.step === 6 && isDemo()){
+    const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce), kk = L.kasko[info.kasko] || ["",""], sd = new Date(state.day + "T00:00");
+    const row = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+    html = `${chosenBar()}<h2>${L.sumTitle}</h2><p class="sub">${L.sumSub}</p>
+      <div class="sumgrid">
+        <section class="sumcard hl"><h3>${L.steps[4]}</h3><p class="big">${esc(fmtDay(sd,{weekday:"long", day:"numeric", month:"long"}))} ${L.at} ${esc(state.slot)}</p><p>${esc(ce.name)}${ce.address?`<br>${esc(ce.address)}, ${esc(ce.zip)} ${esc(ce.city)}`:""}</p><p><b>${esc(se.name)}</b>${se.duration?` · ${fmt(L.dur,{n:esc(se.duration)})}`:""}</p></section>
+        <section class="sumcard"><h3>${L.secYou}</h3><dl>${row(L.cust, `${esc(info.first)} ${esc(info.last)}`)}${row(L.l.email, esc(info.email))}${row(L.phoneL, esc(fullPhone()))}${row(`${L.l.zip} / ${L.l.city}`, `${esc(info.zip)} ${esc(info.city)}`)}</dl></section>
+        <section class="sumcard"><h3>${L.secCar}</h3><dl>${row(L.l.plate, esc(String(info.plate||"").toUpperCase()))}${row(`${L.l.make} / ${L.l.model}`, `${esc(info.make)} ${esc(info.model)}`)}${row("km", esc(info.km))}${row(L.steps[0], esc(co.name))}</dl></section>
+        <section class="sumcard"><h3>${L.secIns}</h3><p>${esc(kk[0])}${kk[1]?` – ${esc(kk[1])}`:""}</p></section>
+      </div>
+      <div class="tp-bar"><span class="hint">${L.sumHint}</span><button type="button" class="btn pri big" data-finalbook="1">${L.bookNow} <span aria-hidden="true">✓</span></button></div>`;
+  } else if(state.step === DONE()){
     const co = compOf(state.co), se = svcOf(state.se), ce = centerOf(state.ce);
     html = `<div class="donepg"><span class="dico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>${L.doneTitle}</h2><p class="sub">${L.doneText}</p>
       <p class="dsum">${[co?.name, se?.name, ce?.name].filter(Boolean).map(esc).join(" · ")}${isDemo() && info.plate ? `<br>${esc(String(info.plate).toUpperCase())} · ${esc(info.make||"")} ${esc(info.model||"")} · ${esc(info.km||"")} km` : ""}${state.slot && state.day ? `<br>${esc(fmtDay(new Date(state.day + "T00:00"),{weekday:"long", day:"numeric", month:"long"}))} ${L.at} ${esc(state.slot)}` : ""}</p>${isDemo() ? `<p class="hint">${L.demoDone}</p>` : ""}
@@ -813,7 +835,7 @@ function render(){
   const db = document.getElementById("demoBtn"); db.textContent = isDemo() ? L.demoOff : L.demoOn; db.setAttribute("aria-pressed", isDemo());
   const uwr = document.getElementById("urlWrap"); if(!uwr.hidden) uwr.innerHTML = urlBar();
 }
-document.getElementById("demoBtn").addEventListener("click", () => { const q = new URLSearchParams(location.search); if(isDemo()) q.delete("demo"); else q.set("demo","1"); try{ history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); }catch(e){} if(state.step === 6 || state.step === 5) state = {step:state.ce?4:1, co:state.co, se:state.se}; render(); });
+document.getElementById("demoBtn").addEventListener("click", () => { const q = new URLSearchParams(location.search); if(isDemo()) q.delete("demo"); else q.set("demo","1"); try{ history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); }catch(e){} if(state.step >= 5) state = {step:state.ce?4:1, co:state.co, se:state.se}; render(); });
 const uw = document.getElementById("urlWrap"), tu = document.getElementById("toggleUrl");
 function setUrlVisible(on){ uw.hidden = !on; tu.textContent = on ? T().hideUrl : T().showUrl; tu.setAttribute("aria-expanded", on); if(on) uw.innerHTML = urlBar(); try{ localStorage.setItem("booking-alt-showurl", on ? "1" : ""); }catch(e){} }
 tu.addEventListener("click", () => setUrlVisible(uw.hidden));
@@ -841,7 +863,7 @@ app.addEventListener("submit", e => {
 window.addEventListener("message", e => {
   if(e.origin !== "https://automotive-damageinspection.cabgroup.net") return;
   const d = e.data, ok = d === "cab-booking-confirmed" || (d && typeof d === "object" && (d.type === "cab-booking-confirmed" || d.type === "bookingConfirmed"));
-  if(ok && state.step === 5){ state = {...state, step:6}; render(); toTop(); }
+  if(ok && state.step === 5 && !isDemo()){ state = {...state, step:6}; render(); toTop(); }
 });
 function updateSlotSel(){
   for(const b of app.querySelectorAll(".tslot")){ const on = b.dataset.day === state.day && b.dataset.slot === state.slot; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
@@ -865,6 +887,7 @@ app.addEventListener("click", async e => {
   const wn = e.target.closest("[data-week]"); if(wn){ state = {...state, week:Math.max(0, (state.week||0) + +wn.dataset.week)}; render(); return; }
   const sl = e.target.closest("[data-slot]"); if(sl){ state = {...state, day:sl.dataset.day, slot:sl.dataset.slot}; updateSlotSel(); return; }
   if(e.target.closest("[data-demobook]")){ if(state.slot){ state = {...state, step:6}; render(); toTop(); } return; }
+  if(e.target.closest("[data-finalbook]")){ state = {...state, step:7}; render(); toTop(); return; }
   if(e.target.closest("[data-finish]")){ state = {...state, step:6}; render(); toTop(); return; }
   const t = e.target.closest("[data-co],[data-ce],[data-se],[data-back],[data-book],[data-prev],[data-goto]"); if(!t) return;
   if(t.dataset.back){ state = {step:1}; info = {}; try{ sessionStorage.removeItem("booking-alt-info"); }catch(err){} }
