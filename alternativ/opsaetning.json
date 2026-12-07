@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T14:05:57.494Z",
+  "updated": "2026-12-07T14:38:06.278Z",
   "companies": [
     {
       "id": "mx8zuxrchpxfq",
@@ -123,7 +123,10 @@
       "address": "Industriparken 34",
       "zip": "2750",
       "city": "Ballerup",
-      "phone": ""
+      "phone": "",
+      "lat": "55.7272730",
+      "lng": "12.3815870",
+      "web": "https://autoroladanmark.dk/aflevering/"
     },
     {
       "id": "mx914pbw0kj6d",
@@ -131,7 +134,10 @@
       "address": "Industrivej 4",
       "zip": "5550",
       "city": "Langeskov",
-      "phone": ""
+      "phone": "",
+      "lat": "55.3521060",
+      "lng": "10.5812220",
+      "web": ""
     }
   ],
   "services": [
