@@ -446,7 +446,7 @@ const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
  da:{name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
-  steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
+  steps:["Leasingselskab","Oplysninger","Service","Tidspunkt"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
   q2:"Fortæl os lidt om dig og bilen", q2sub:"Det tager under et minut. Oplysningerne sendes med bookingen, så du ikke skal skrive dem igen.",
@@ -461,7 +461,7 @@ const AT = {
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
  sv:{name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
-  steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
+  steps:["Leasingbolag","Uppgifter","Tjänst","Tid"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
   q2:"Berätta lite om dig och bilen", q2sub:"Det tar mindre än en minut. Uppgifterna skickas med bokningen så att du inte behöver skriva dem igen.",
@@ -476,7 +476,7 @@ const AT = {
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
  no:{name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
-  steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
+  steps:["Leasingselskap","Opplysninger","Tjeneste","Tidspunkt"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
   q2:"Fortell oss litt om deg og bilen", q2sub:"Det tar under ett minutt. Opplysningene sendes med bestillingen, så du slipper å skrive dem på nytt.",
@@ -491,7 +491,7 @@ const AT = {
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
  fi:{name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
-  steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
+  steps:["Leasingyhtiö","Tiedot","Palvelu","Aika"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
   q2:"Kerro meille itsestäsi ja autosta", q2sub:"Se vie alle minuutin. Tiedot lähetetään varauksen mukana, joten sinun ei tarvitse kirjoittaa niitä uudelleen.",
@@ -506,7 +506,7 @@ const AT = {
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
  en:{name:"English", h1:"Book an inspection or return of your lease car",
-  steps:["Leasing company","Your details","Service","Drop-off centre","Time"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
+  steps:["Leasing company","Your details","Service","Time"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
   q2:"Tell us a little about you and the car", q2sub:"It takes less than a minute. Your details are sent with the booking so you don't have to type them again.",
@@ -570,7 +570,7 @@ function infoParams(){
   const parts = [["cn", `${t("first")} ${t("last")}`], ["ce", t("email")], ["custm", phone], ["ct", phone], ["c", `Skal der anmeldes skader til kaskoforsikring: ${KASKO_DA[t("kasko")]}`]];
   return parts.map(([k,v]) => `&${k}=${enc(v)}`).join("");
 }
-const bookingLink = (co, pl) => co && co.cabKey && pl && okContainer(pl.rid) ? `${CAB}${encodeURIComponent(co.cabKey)}/tb?rid=${encodeURIComponent(pl.rid.trim())}${infoParams()}` : "";
+const bookingLink = co => { if(!co || !co.cabKey) return ""; const x = infoParams(); return `${CAB}${encodeURIComponent(co.cabKey)}/tb${x ? "?" + x.slice(1) : ""}`; };
 
 function normalize(d){
   if(!d || typeof d !== "object") return null;
@@ -594,7 +594,7 @@ const app = document.getElementById("app");
 const compOf = id => data.companies.find(c => c.id === id);
 const centerOf = id => data.centers.find(c => c.id === id);
 const live = p => centerOf(p.center) && okContainer(p.rid);
-const servicesFor = coId => data.services.filter(s => (!s.companies.length || s.companies.includes(coId)) && s.places.some(live));
+const servicesFor = coId => data.services.filter(s => !s.companies.length || s.companies.includes(coId));
 const svcOf = id => data.services.find(s => s.id === id);
 const placesOf = se => (se ? se.places : []).filter(live);
 const placeOf = () => placesOf(svcOf(state.se)).find(p => p.center === state.ce);
@@ -614,18 +614,15 @@ const clockIcon = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="
 const toolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="var(--petrol2)" stroke-width="2.2"/><path d="M8 12l3 3 5-6" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function urlBar(){
-  const co = state.co && compOf(state.co), pl = state.ce ? placeOf() : null;
-  const key = co ? (co.cabKey || "") : "", rid = pl && okContainer(pl.rid) ? pl.rid.trim() : "";
+  const co = state.co && compOf(state.co), key = co ? (co.cabKey || "") : "", x = infoParams();
   const part = (val, ph) => val ? `<span class="u-on">${esc(val)}</span>` : `<span class="u-off">${ph}</span>`;
-  const extra = infoParams();
-  const full = key && rid ? `${CAB}${key}/tb?rid=${rid}${extra}` : key ? `${CAB}${key}` : "";
-  return `<div class="ubar" aria-label="Bookinglink"><span class="u-lbl">Bookinglink</span><code>${esc(CAB)}${part(key, co ? "mangler CAB-nøgle" : "leasingselskab")}<span class="${rid?"":"u-dim"}">/tb?rid=</span>${part(rid, "service + modtagecenter")}${extra ? `<span class="u-on">${esc(extra)}</span>` : `<span class="u-off">${state.co ? "dine oplysninger" : "oplysninger"}</span>`}</code>${full?`<button class="btn sm" type="button" data-copy="${esc(full)}">Kopiér</button>`:""}</div>`;
+  const full = key ? bookingLink(co) : "";
+  return `<div class="ubar" aria-label="Bookinglink"><span class="u-lbl">Bookinglink</span><code>${esc(CAB)}${part(key, co ? "mangler CAB-nøgle" : "leasingselskab")}<span class="${x?"":"u-dim"}">/tb</span>${x ? `<span class="u-on">?${esc(x.slice(1))}</span>` : `<span class="u-off">?dine oplysninger</span>`}</code>${full?`<button class="btn sm" type="button" data-copy="${esc(full)}">Kopiér</button>`:""}</div>`;
 }
 const STEP_ICONS = [
   '<path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6" />',
   '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
   '<rect x="5.5" y="4" width="13" height="16.5" rx="2.5"/><path d="M9 12.5l2.2 2.2 4-4.4"/>',
-  '<path d="M12 21s-6.5-5.8-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
   '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>'
 ];
 function stepsHtml(){
@@ -638,7 +635,6 @@ function chosenBar(){
   const parts = [], L = T();
   if(state.co) parts.push(`<span>${L.co}: <b>${esc(compOf(state.co)?.name)}</b></span>`);
   if(state.se) parts.push(`<span>${L.svc}: <b>${esc(svcOf(state.se)?.name)}</b></span>`);
-  if(state.ce && state.step >= 5) parts.push(`<span>${L.center}: <b>${esc(centerOf(state.ce)?.name)}</b></span>`);
   return parts.length ? `<div class="chosen"><button class="backbtn" type="button" data-prev="1"><span aria-hidden="true">←</span> ${L.back}</button>${parts.join("")}<button class="link" type="button" data-back="1">${L.restart}</button></div>` : "";
 }
 const slug = n => String(n||"").toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"oe").replace(/å/g,"aa").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -647,7 +643,7 @@ let urlReady = false;
 function urlFor(){
   const q = new URLSearchParams(location.search); ["selskab","center","service","trin"].forEach(k => q.delete(k));
   const co = state.co && compOf(state.co), se = state.se && svcOf(state.se), ce = state.ce && centerOf(state.ce);
-  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name)); if(ce && state.step >= 5) q.set("center", slug(ce.name));
+  if(co) q.set("selskab", coKey(co)); if(state.step === 2) q.set("trin", "oplysninger"); if(se && state.step >= 4) q.set("service", slug(se.name));
   const qs = q.toString(); return location.pathname + (qs ? "?" + qs : "");
 }
 function syncUrl(){ if(!urlReady) return; const u = urlFor(); if(u !== location.pathname + location.search){ try{ history.pushState(null, "", u); }catch(e){} } }
@@ -658,8 +654,7 @@ function applyUrl(){
   const se = servicesFor(co.id).find(s => slug(s.name) === q.get("service"));
   if(!infoOk()){ state = {step:2, co:co.id}; return; }
   if(!se){ state = {step:3, co:co.id}; return; }
-  const pl = placesOf(se).find(p => slug(centerOf(p.center).name) === q.get("center"));
-  state = pl ? {step:5, co:co.id, se:se.id, ce:pl.center} : {step:4, co:co.id, se:se.id};
+  state = {step:4, co:co.id, se:se.id};
 }
 window.addEventListener("popstate", () => { applyUrl(); render(); });
 const SECICO = {
@@ -672,10 +667,9 @@ function render(){
   queueMicrotask(syncUrl);
   if(state.co && !compOf(state.co)) state = {step:1};
   if(state.se && !svcOf(state.se)) state = {step:state.co?3:1, co:state.co};
-  if(state.ce && !placeOf()) state = {step:state.se?4:state.co?3:1, co:state.co, se:state.se};
   if(state.step >= 3 && !infoOk()) state = {step:2, co:state.co};
   const L = T(); let html = "";
-  document.body.classList.toggle("wide", state.step === 5);
+  document.body.classList.toggle("wide", state.step === 4);
   if(state.step === 1){
     const list = data.companies.filter(c => servicesFor(c.id).length);
     html = `<h2>${L.q1}</h2><p class="sub">${L.q1sub}</p>` + (list.length
@@ -704,15 +698,11 @@ function render(){
   } else if(state.step === 3){
     const list = servicesFor(state.co);
     html = `${chosenBar()}<h2>${L.q3}</h2><p class="sub">${L.q3sub}</p><div class="list two">${list.map(s=>`<button class="card pick svc ${themeFor(s.name)}" type="button" data-se="${esc(s.id)}"><span class="ico">${iconFor(s.name)}</span><span class="txt"><h3>${esc(s.name)}</h3>${s.desc?`<p>${esc(s.desc)}</p>`:""}${s.duration?`<span class="dur">${clockIcon}${fmt(L.dur,{n:esc(s.duration)})}</span>`:""}</span>${ARROW}</button>`).join("")}</div>`;
-  } else if(state.step === 4){
-    const list = placesOf(svcOf(state.se));
-    html = `${chosenBar()}<h2>${L.q4}</h2><p class="sub">${L.q4sub}</p><div class="list">${list.map(p=>{ const c = centerOf(p.center);
-      return `<button class="card pick" type="button" data-ce="${esc(c.id)}"><span class="ico">${ICONS.pin}</span><span class="txt"><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span>${ARROW}</button>`; }).join("")}</div>`;
   } else {
-    const co = compOf(state.co), link = bookingLink(co, placeOf());
+    const co = compOf(state.co), link = bookingLink(co);
     html = link ? `${chosenBar()}<div class="frame"><iframe src="${esc(link)}" title="${L.pick}" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
       <p class="hint" style="margin-top:10px">${L.notShown} <a href="${esc(link)}" target="_blank" rel="noopener">${L.openNew}</a>.</p>`
-      : `${chosenBar()}<div class="cab">${L.notReady}<br><span class="hint">${co.cabKey ? "Admin: der mangler en RID-nøgle for denne service på dette modtagecenter." : `Admin: der mangler en CAB-nøgle for ${esc(co.name)}.`}</span></div>`;
+      : `${chosenBar()}<div class="cab">${L.notReady}<br><span class="hint">Admin: der mangler en CAB-nøgle for ${esc(co.name)}.</span></div>`;
   }
   app.innerHTML = stepsHtml() + `<div class="fade">${html}</div>`;
   const uwr = document.getElementById("urlWrap"); if(!uwr.hidden) uwr.innerHTML = urlBar();
@@ -756,10 +746,9 @@ app.addEventListener("click", async e => {
   const t = e.target.closest("[data-co],[data-ce],[data-se],[data-back],[data-book],[data-prev],[data-goto]"); if(!t) return;
   if(t.dataset.back){ state = {step:1}; info = {}; try{ sessionStorage.removeItem("booking-alt-info"); }catch(err){} }
   else if(t.dataset.prev || t.dataset.goto){ const to = t.dataset.goto ? +t.dataset.goto : state.step - 1;
-    state = to <= 1 ? {step:1} : to === 2 ? {step:2, co:state.co} : to === 3 ? {step:3, co:state.co, se:state.se} : to === 4 ? {step:4, co:state.co, se:state.se, ce:state.ce} : {...state, step:to}; }
+    state = to <= 1 ? {step:1} : to === 2 ? {step:2, co:state.co} : {step:3, co:state.co, se:state.se}; }
   else if(t.dataset.co){ state = {step:2, co:t.dataset.co}; }
   else if(t.dataset.se){ state = {step:4, co:state.co, se:t.dataset.se}; }
-  else if(t.dataset.ce){ state = {step:5, co:state.co, se:state.se, ce:t.dataset.ce}; }
   render(); app.scrollIntoView({block:"start", behavior:"smooth"});
 });
 
