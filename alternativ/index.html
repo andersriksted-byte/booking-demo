@@ -569,7 +569,7 @@ const infoErrKey = (k, v) => { v = String(v||"").trim();
   if(k==="km" && !/^\d+$/.test(v.replace(/[.\s]/g,""))) return "num"; return ""; };
 const infoErr = (k, v) => { const e = infoErrKey(k, v); return e ? (typeof AT !== "undefined" ? AT[lang].err[e] : e) : ""; };
 const infoOk = () => INFO_FIELDS.every(f => !infoErrKey(f.k, info[f.k]));
-const fullPhone = () => { const p = String(info.phone||"").trim(); if(p.startsWith("+")) return p.replace(/\s+/g," "); const cc = (CCS.find(c => c[0] === info.cc) || CCS.find(c => c[2] === lang) || CCS[0])[1]; return `${cc} ${p.replace(/^0+/,"")}`; };
+const fullPhone = () => { const p = String(info.phone||"").trim(); if(p.startsWith("+")) return p.replace(/\s+/g," "); const c = (CCS.find(x => x[0] === info.cc) || CCS.find(x => x[2] === lang) || CCS[0]); const n = p.replace(/^0+/,""); return c[0] === "DK" ? n.replace(/\s+/g,"") : `${c[1]} ${n}`; };
 function infoParams(){
   if(!infoOk()) return "";
   const enc = encodeURIComponent, t = k => String(info[k]||"").trim(), phone = fullPhone();
