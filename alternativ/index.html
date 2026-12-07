@@ -222,11 +222,6 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .card.svc:hover,.card.svc:focus-visible{border-color:var(--c1);box-shadow:0 14px 30px color-mix(in srgb,var(--c1) 22%,transparent)}
 .card.svc:hover .arrow,.card.svc:focus-visible .arrow{background:var(--c1);color:#fff}
 .card.svc h3{color:var(--ink)}
-.handoff{text-align:center;padding:24px 10px 10px;display:flex;flex-direction:column;align-items:center}
-.handoff .sub{max-width:52ch}
-.hico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin-bottom:12px;background:linear-gradient(145deg,var(--accent),#e0532a);box-shadow:0 10px 24px rgba(255,107,61,.35)}
-.hico svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.handoff .btn.big{text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 /* kasko */
 .ksel{position:relative}
 .ksel select{appearance:none;-webkit-appearance:none;width:100%;height:50px;padding:0 70px 0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s}
@@ -450,7 +445,7 @@ const LANGS = ["da","sv","no","fi","en"];
 const KASKO = ["k1","k2","k3","k4","k5"];
 const KASKO_DA = {k1:"NEJ", k2:"NEJ - skaderne bliver dækket af min afleveringsforsikring", k3:"JA - det er/bliver gjort inden bilen afleveres", k4:"JA - men det gør jeg først når jeg kender resultatet af inspektionen", k5:"VED IKKE - på nuværende tidspunkt"};
 const AT = {
- da:{hoTitle:"Tidsbestillingen er åbnet i en ny fane", hoText:"Vælg tidspunkt og afslut bookingen i den nye fane. Dine oplysninger er allerede udfyldt.", hoBtn:"Åbn tidsbestilling", hoHint:"Kom der ingen ny fane? Tryk på knappen ovenfor.", name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
+ da:{name:"Dansk", h1:"Book inspektion eller aflevering af din leasingbil",
   steps:["Leasingselskab","Oplysninger","Service","Modtagecenter","Tidspunkt"], stepOf:"Trin {s} af {n}", nav:"Bookingforløb", goBack:"Gå tilbage til",
   co:"Selskab", svc:"Service", center:"Center", back:"Tilbage", restart:"Start forfra",
   q1:"Hvem leaser du bilen hos?", q1sub:"Vælg dit leasingselskab.", empty:"Der er ikke sat noget op endnu.",
@@ -465,7 +460,7 @@ const AT = {
   q5:"Din booking", q5sub:"Tjek oplysningerne. Næste trin er at vælge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Vælg tidspunkt", pickHint:"Bookingen åbner her på siden med modtagecentret valgt på forhånd.", notReady:"Det er endnu ikke muligt at booke her. Kontakt os venligst.",
   notShown:"Vises bookingen ikke?", openNew:"Åbn den i et nyt vindue", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Indstillinger", current:"Nuværende bookingforløb"},
- sv:{hoTitle:"Tidsbokningen har öppnats i en ny flik", hoText:"Välj tid och slutför bokningen i den nya fliken. Dina uppgifter är redan ifyllda.", hoBtn:"Öppna tidsbokning", hoHint:"Öppnades ingen ny flik? Tryck på knappen ovan.", name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
+ sv:{name:"Svenska", h1:"Boka besiktning eller återlämning av din leasingbil",
   steps:["Leasingbolag","Uppgifter","Tjänst","Mottagningscenter","Tid"], stepOf:"Steg {s} av {n}", nav:"Bokningsflöde", goBack:"Gå tillbaka till",
   co:"Bolag", svc:"Tjänst", center:"Center", back:"Tillbaka", restart:"Börja om",
   q1:"Vilket bolag leasar du bilen genom?", q1sub:"Välj ditt leasingbolag.", empty:"Inget har konfigurerats ännu.",
@@ -480,7 +475,7 @@ const AT = {
   q5:"Din bokning", q5sub:"Kontrollera uppgifterna. Nästa steg är att välja tid.", cust:"Kund", car:"Bil", ins:"Vagnskador", phoneL:"Telefon",
   pick:"Välj tid", pickHint:"Bokningen öppnas här på sidan med mottagningscentret förvalt.", notReady:"Det går ännu inte att boka här. Kontakta oss.",
   notShown:"Visas inte bokningen?", openNew:"Öppna den i ett nytt fönster", showUrl:"Visa URL", hideUrl:"Dölj URL", settings:"Inställningar", current:"Nuvarande bokningsflöde"},
- no:{hoTitle:"Timebestillingen er åpnet i en ny fane", hoText:"Velg tidspunkt og fullfør bestillingen i den nye fanen. Opplysningene dine er allerede fylt ut.", hoBtn:"Åpne timebestilling", hoHint:"Kom det ingen ny fane? Trykk på knappen ovenfor.", name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
+ no:{name:"Norsk", h1:"Bestill inspeksjon eller innlevering av leasingbilen din",
   steps:["Leasingselskap","Opplysninger","Tjeneste","Mottakssenter","Tidspunkt"], stepOf:"Steg {s} av {n}", nav:"Bestillingsflyt", goBack:"Gå tilbake til",
   co:"Selskap", svc:"Tjeneste", center:"Senter", back:"Tilbake", restart:"Start på nytt",
   q1:"Hvem leaser du bilen hos?", q1sub:"Velg leasingselskapet ditt.", empty:"Ingenting er satt opp ennå.",
@@ -495,7 +490,7 @@ const AT = {
   q5:"Din bestilling", q5sub:"Sjekk opplysningene. Neste steg er å velge tidspunkt.", cust:"Kunde", car:"Bil", ins:"Kaskoskader", phoneL:"Telefon",
   pick:"Velg tidspunkt", pickHint:"Bestillingen åpnes her på siden med mottakssenteret forhåndsvalgt.", notReady:"Det er ennå ikke mulig å bestille her. Kontakt oss.",
   notShown:"Vises ikke bestillingen?", openNew:"Åpne den i et nytt vindu", showUrl:"Vis URL", hideUrl:"Skjul URL", settings:"Innstillinger", current:"Nåværende bestillingsflyt"},
- fi:{hoTitle:"Ajanvaraus avattiin uuteen välilehteen", hoText:"Valitse aika ja viimeistele varaus uudessa välilehdessä. Tietosi on jo täytetty.", hoBtn:"Avaa ajanvaraus", hoHint:"Eikö uusi välilehti avautunut? Paina yllä olevaa painiketta.", name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
+ fi:{name:"Suomi", h1:"Varaa leasingautosi tarkastus tai palautus",
   steps:["Leasingyhtiö","Tiedot","Palvelu","Vastaanottopiste","Aika"], stepOf:"Vaihe {s}/{n}", nav:"Varauksen vaiheet", goBack:"Palaa vaiheeseen",
   co:"Yhtiö", svc:"Palvelu", center:"Piste", back:"Takaisin", restart:"Aloita alusta",
   q1:"Mistä yhtiöstä leasaat autosi?", q1sub:"Valitse leasingyhtiösi.", empty:"Mitään ei ole vielä määritetty.",
@@ -510,7 +505,7 @@ const AT = {
   q5:"Varauksesi", q5sub:"Tarkista tiedot. Seuraavaksi valitset ajan.", cust:"Asiakas", car:"Auto", ins:"Kaskovahingot", phoneL:"Puhelin",
   pick:"Valitse aika", pickHint:"Varaus avautuu tälle sivulle, ja vastaanottopiste on valmiiksi valittu.", notReady:"Täällä ei voi vielä varata. Ota meihin yhteyttä.",
   notShown:"Eikö varaus näy?", openNew:"Avaa se uudessa ikkunassa", showUrl:"Näytä URL", hideUrl:"Piilota URL", settings:"Asetukset", current:"Nykyinen varauspolku"},
- en:{hoTitle:"The time booking has opened in a new tab", hoText:"Choose a time and complete the booking in the new tab. Your details are already filled in.", hoBtn:"Open time booking", hoHint:"No new tab? Press the button above.", name:"English", h1:"Book an inspection or return of your lease car",
+ en:{name:"English", h1:"Book an inspection or return of your lease car",
   steps:["Leasing company","Your details","Service","Drop-off centre","Time"], stepOf:"Step {s} of {n}", nav:"Booking steps", goBack:"Go back to",
   co:"Company", svc:"Service", center:"Centre", back:"Back", restart:"Start over",
   q1:"Who do you lease your car from?", q1sub:"Choose your leasing company.", empty:"Nothing has been set up yet.",
@@ -681,7 +676,7 @@ function render(){
   if(state.ce && !placeOf()) state = {step:state.se?4:state.co?3:1, co:state.co, se:state.se};
   if(state.step >= 3 && !infoOk()) state = {step:2, co:state.co};
   const L = T(); let html = "";
-  document.body.classList.toggle("wide", false);
+  document.body.classList.toggle("wide", state.step === 5);
   if(state.step === 1){
     const list = data.companies.filter(c => servicesFor(c.id).length);
     html = `<h2>${L.q1}</h2><p class="sub">${L.q1sub}</p>` + (list.length
@@ -716,10 +711,8 @@ function render(){
       return `<button class="card pick" type="button" data-ce="${esc(c.id)}"><span class="ico">${ICONS.pin}</span><span class="txt"><h3>${esc(c.name)}</h3><p>${esc([c.address, [c.zip,c.city].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</p></span>${ARROW}</button>`; }).join("")}</div>`;
   } else {
     const co = compOf(state.co), link = bookingLink(co, placeOf());
-    html = link ? `${chosenBar()}<div class="handoff"><span class="hico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg></span>
-      <h2>${L.hoTitle}</h2><p class="sub">${L.hoText}</p>
-      <a class="btn pri big" href="${esc(link)}" target="_blank" rel="noopener" data-open="1">${L.hoBtn} <span aria-hidden="true">↗</span></a>
-      <p class="hint" style="margin-top:12px">${L.hoHint}</p></div>`
+    html = link ? `${chosenBar()}<div class="frame"><iframe src="${esc(link)}" title="${L.pick}" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="hint" style="margin-top:10px">${L.notShown} <a href="${esc(link)}" target="_blank" rel="noopener">${L.openNew}</a>.</p>`
       : `${chosenBar()}<div class="cab">${L.notReady}<br><span class="hint">${co.cabKey ? "Admin: der mangler en RID-nøgle for denne service på dette modtagecenter." : `Admin: der mangler en CAB-nøgle for ${esc(co.name)}.`}</span></div>`;
   }
   app.innerHTML = stepsHtml() + `<div class="fade">${html}</div>`;
@@ -767,7 +760,7 @@ app.addEventListener("click", async e => {
     state = to <= 1 ? {step:1} : to === 2 ? {step:2, co:state.co} : to === 3 ? {step:3, co:state.co, se:state.se} : to === 4 ? {step:4, co:state.co, se:state.se, ce:state.ce} : {...state, step:to}; }
   else if(t.dataset.co){ state = {step:2, co:t.dataset.co}; }
   else if(t.dataset.se){ state = {step:4, co:state.co, se:t.dataset.se}; }
-  else if(t.dataset.ce){ state = {step:5, co:state.co, se:state.se, ce:t.dataset.ce}; const ln = bookingLink(compOf(state.co), placeOf()); if(ln){ try{ window.open(ln, "_blank", "noopener"); }catch(err){} } }
+  else if(t.dataset.ce){ state = {step:5, co:state.co, se:state.se, ce:t.dataset.ce}; }
   render(); app.scrollIntoView({block:"start", behavior:"smooth"});
 });
 
