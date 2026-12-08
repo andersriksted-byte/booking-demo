@@ -931,6 +931,13 @@ function updateSlotSel(){
 function toTop(){ const r = app.getBoundingClientRect(); if(r.top < 0) app.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
 app.addEventListener("mouseover", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
 app.addEventListener("focusin", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
+/* vælg modtagecenter direkte fra kortets nål (Leaflet stopper klik i popup, så vi lytter i capture-fasen) */
+document.addEventListener("click", e => {
+  const b = e.target.closest?.(".popsel[data-ce]"); if(!b || state.step !== 4) return;
+  e.preventDefault(); e.stopPropagation();
+  state = {step:5, co:state.co, se:state.se, ce:b.dataset.ce, week:null, day:null, slot:null};
+  render(); toTop();
+}, true);
 /* landekode-vælger */
 function ccOpen(on){ const l = document.getElementById("ccList"), b = document.getElementById("ccBtn"); if(!l || !b) return; l.hidden = !on; b.setAttribute("aria-expanded", on); if(on) (l.querySelector('[aria-selected="true"]') || l.firstElementChild)?.focus(); }
 function ccPick(code){ info.cc = code; saveInfo(); render(); document.getElementById("i_phone")?.focus(); }
