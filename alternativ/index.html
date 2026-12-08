@@ -7,19 +7,19 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <title>Autorola – Book aflevering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: rolig kundeservice som hovedsiden
    IDEA: samme skranke – men med modtagecentre og services i stedet for links
    PICTURE: selve flowet; opsætningen er et arbejdsbord med tre faner
-   COLOUR and TYPE: petrol, hvid, orange signal; Titillium Web og Open Sans (som Autorola)
+   COLOUR and TYPE: petrol, hvid, orange signal; Titillium Web (som Autorola)
    LAYOUT: én kolonne, trin øverst, kort i grid */
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6f6,#0d1a1e);--card:light-dark(#fff,#13252b);--ink:light-dark(#10222a,#e8f0f1);
 --mute:light-dark(#5a6d73,#9db1b6);--line:light-dark(#dbe3e4,#24404a);--soft:light-dark(#e6f0f2,#18323a);
 --petrol:#0f4c5c;--petrol2:light-dark(#0f4c5c,#7cc4d4);--accent:#ff6b3d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
 .top{background:var(--petrol);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px) clamp(70px,8vw,96px);position:relative;overflow:hidden}
 .top .in{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brandlogo{display:inline-flex;flex:none}
@@ -172,7 +172,7 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .plate:focus-within{transform:translateY(-1px);box-shadow:0 14px 30px rgba(10,40,50,.2),0 0 0 4px rgba(255,107,61,.25)}
 .plate .eu{width:46px;flex:none;background:#003399;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff}
 .plate .eu svg{width:22px;height:22px}.plate .eu b{font-size:14px;letter-spacing:.04em}
-.plate input{all:unset;flex:1;min-width:0;padding:0 14px;font:800 clamp(26px,5vw,34px)/1 "Open Sans",system-ui,sans-serif;letter-spacing:.12em;color:#111;text-transform:uppercase}
+.plate input{all:unset;flex:1;min-width:0;padding:0 14px;font:800 clamp(26px,5vw,34px)/1 "Titillium Web",system-ui,sans-serif;letter-spacing:.12em;color:#111;text-transform:uppercase}
 .plate input::placeholder{color:#c9c9c9;letter-spacing:.12em}
 .plate.ok{box-shadow:0 10px 24px rgba(10,40,50,.14),0 0 0 4px rgba(29,122,74,.25)}
 .seg{display:flex;gap:10px;flex-wrap:wrap}
@@ -279,7 +279,7 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .cmap{height:420px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--soft);z-index:0}
 @media(max-width:760px){.cwrap{grid-template-columns:minmax(0,1fr)}.cmapbox{grid-column:1;grid-row:1;position:static}.cwrap .list{grid-row:2}.cmap{height:240px}}
 .cpin span{display:block;width:30px;height:40px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 39s13-12.4 13-23A13 13 0 0 0 2 16c0 10.6 13 23 13 23z' fill='%23ff6b3d' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='15' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E");filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-.leaflet-popup-content{font:14px/1.45 "Open Sans",system-ui,sans-serif}.leaflet-popup-content .pf{color:#1d7a4a;font-weight:700}
+.leaflet-popup-content{font:14px/1.45 "Titillium Web",system-ui,sans-serif}.leaflet-popup-content .pf{color:#1d7a4a;font-weight:700}
 .popsel{all:unset;cursor:pointer;margin-top:6px;display:inline-block;background:#0f4c5c;color:#fff;font-weight:700;padding:5px 12px;border-radius:8px}
 .llrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}@media(max-width:600px){.llrow{grid-template-columns:1fr 1fr}}
 .card.pick .txt p{overflow-wrap:anywhere}
@@ -287,8 +287,10 @@ body.wide .panel{padding:clamp(12px,1.6vw,20px)}
 .cc.hasweb .card.pick{padding-bottom:34px}
 .cweb{position:absolute;left:76px;bottom:10px;font-size:13px;font-weight:700;color:var(--petrol2);text-decoration:none;border-bottom:1.5px solid currentColor;line-height:1.2}
 .cweb:hover{color:var(--accent)}.cweb:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
-/* skrift som Autorola: Titillium Web til overskrifter, Open Sans til brødtekst */
-h1,h2,h3,.prog-now,.wk-title b,.tday .dn,.wk-day .dn,.sumcard .big,.dsum,.btn.big,.osec header h3,.card.pick h3,.nm{font-family:"Titillium Web","Open Sans",system-ui,sans-serif}
+/* skrift som Autorola: Titillium Web overalt */
+body,input,select,textarea,button,.btn{font-family:"Titillium Web",system-ui,sans-serif}
+body{font-size:16px}
+h1,h2,h3,.prog-now,.wk-title b,.tday .dn,.wk-day .dn,.sumcard .big,.dsum,.btn.big,.osec header h3,.card.pick h3,.nm{font-family:"Titillium Web",system-ui,sans-serif}
 .top h1{font-weight:300;letter-spacing:.01em}
 h2,.ohead h2{font-weight:600;letter-spacing:.005em}
 .card.pick h3,.osec header h3{font-weight:700}
@@ -319,7 +321,7 @@ h2,.ohead h2{font-weight:600;letter-spacing:.005em}
 .bad .kbox{border-color:#b42318}
 @media(max-width:600px){.kopts{grid-template-columns:minmax(0,1fr)}}
 /* kompakt – mindre tekst og luft, så der skal scrolles mindre */
-body{font-size:15px}
+body{font-size:16px}
 main{margin-top:-48px;position:relative;z-index:1}
 .panel{padding:clamp(16px,2.4vw,26px)}
 h2,.ohead h2{font-size:clamp(20px,2.4vw,24px);margin-bottom:2px}
