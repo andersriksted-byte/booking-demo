@@ -931,8 +931,8 @@ function updateSlotSel(){
   const bk = app.querySelector("[data-demobook]"); if(bk) bk.disabled = false;
 }
 function toTop(){ const r = app.getBoundingClientRect(); if(r.top < 0) app.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
-app.addEventListener("mouseover", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
-app.addEventListener("focusin", e => { const c = e.target.closest?.(".cwrap [data-ce]"); if(c && markers[c.dataset.ce] && theMap){ markers[c.dataset.ce].openPopup(); } });
+app.addEventListener("mouseover", e => { const c = e.target.closest?.(".cwrap .list [data-ce]"); if(c && markers[c.dataset.ce] && theMap && !markers[c.dataset.ce].isPopupOpen()){ markers[c.dataset.ce].openPopup(); } });
+app.addEventListener("focusin", e => { const c = e.target.closest?.(".cwrap .list [data-ce]"); if(c && markers[c.dataset.ce] && theMap && !markers[c.dataset.ce].isPopupOpen()){ markers[c.dataset.ce].openPopup(); } });
 /* vælg modtagecenter direkte fra kortets nål (Leaflet stopper klik i popup, så vi lytter i capture-fasen) */
 document.addEventListener("click", e => {
   const b = e.target.closest?.(".popsel[data-ce]"); if(!b || state.step !== 4) return;
